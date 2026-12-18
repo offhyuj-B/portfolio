@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danilo Brambilla | Desenvolvedor Full Stack, Automação &amp; Cloud</title>
+  <meta name="description" content="Portfólio interativo em vermelho e preto de Danilo Brambilla (@offhyuj-B) — Desenvolvedor Full Stack, Automação & Cloud." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter Tight, Instrument Serif (Italic), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter Tight"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#090607',
+            crimson: {
+              neon: '#ff2e43',
+              glow: '#e11d48',
+              soft: '#ff5c6c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-void: #090607;
+      --red-neon: #ff2e43;
+      --red-glow: #e11d48;
+      --red-soft: #ff5c6c;
+      --glass-bg: rgba(18, 9, 11, 0.72);
+      --glass-border: rgba(255, 46, 67, 0.22);
+      --glass-border-hover: rgba(255, 46, 67, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-void);
+      color: #f8f4f5;
+      font-family: 'Inter Tight', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 75% 28%, rgba(255, 46, 67, 0.12), transparent 44%),
+        radial-gradient(circle at 15% 78%, rgba(225, 29, 72, 0.08), transparent 42%),
+        linear-gradient(to right, rgba(255, 46, 67, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 46, 67, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    }
+
+    .content-layer { position: relative; z-index: 10; }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+        0 20px 50px -24px rgba(0, 0, 0, 0.9);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-panel:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow:
+        0 0 0 1px rgba(255, 46, 67, 0.12) inset,
+        0 24px 60px -22px rgba(255, 46, 67, 0.2);
+    }
+
+    .serif-accent {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--red-neon);
+      text-shadow: 0 0 28px rgba(255, 46, 67, 0.45);
+    }
+
+    .red-btn {
+      background: var(--red-neon);
+      color: #ffffff;
+      box-shadow: 0 0 24px -4px rgba(255, 46, 67, 0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .red-btn:hover {
+      background: #ff475a;
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px -2px rgba(255, 46, 67, 0.8);
+    }
+    .red-btn:active { transform: translateY(0px) scale(0.98); }
+
+    @keyframes pulse-red {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 46, 67, 0.8); }
+      70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(255, 46, 67, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 46, 67, 0); }
+    }
+    .dot-live { animation: pulse-red 2s infinite; }
+
+    .mode-btn.active {
+      background: rgba(255, 46, 67, 0.22);
+      color: #ff5c6c;
+      border-color: rgba(255, 46, 67, 0.65);
+    }
+    .service-tab.active {
+      background: var(--red-neon);
+      color: #ffffff;
+      border-color: var(--red-neon);
+      box-shadow: 0 0 20px -4px rgba(255, 46, 67, 0.55);
+    }
+    .ai-ctrl-btn.active {
+      background: rgba(255, 46, 67, 0.24);
+      color: #ff5c6c;
+      border-color: rgba(255, 46, 67, 0.75);
+    }
+
+    #ai-house-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090607; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 46, 67, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 46, 67, 0.6); }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#ff2e43]/30 selection:text-[#ff5c6c]">
+
+  <!-- Fullscreen Interactive Background Canvas -->
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="content-layer">
+
+    <!-- Navbar Fixa -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-[#ff2e43]/15 bg-[#090607]/85 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#inicio" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-8 h-8 rounded-lg border border-[#ff2e43]/50 bg-[#ff2e43]/15 flex items-center justify-center font-mono font-bold text-xs text-[#ff5c6c]">
+            &lt;/&gt;
+          </span>
+          <span class="text-base font-bold tracking-tight text-white">
+            Danilo<span class="text-[#ff2e43]">.dev</span>
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-400">
+          <a href="#inicio" class="hover:text-[#ff5c6c] transition-colors">Início</a>
+          <a href="#sobre" class="hover:text-[#ff5c6c] transition-colors">Sobre</a>
+          <a href="#servicos" class="hover:text-[#ff5c6c] transition-colors">Serviços</a>
+          <a href="#projetos" class="hover:text-[#ff5c6c] transition-colors">Projetos</a>
+          <a href="#casa-ia" class="hover:text-[#ff5c6c] transition-colors">Casa da IA</a>
+          <a href="#contato" class="hover:text-[#ff5c6c] transition-colors">Contato</a>
+        </nav>
+
+        <div class="hidden sm:flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#ff2e43]/30 bg-[#ff2e43]/10 text-[11px] font-mono text-[#ff5c6c]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ff2e43] dot-live"></span>
+            Disponível
+          </div>
+          <a href="#contato" class="red-btn px-4 py-2 rounded-xl text-xs font-bold">
+            Falar comigo
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" aria-label="Abrir menu" class="lg:hidden p-2 rounded-xl border border-[#ff2e43]/25 text-zinc-200 hover:text-[#ff5c6c]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-[#ff2e43]/15 bg-[#090607]/95 px-5 py-4 space-y-2">
+        <a href="#inicio" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Início</a>
+        <a href="#sobre" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Sobre</a>
+        <a href="#servicos" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Serviços</a>
+        <a href="#projetos" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Projetos</a>
+        <a href="#casa-ia" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Casa da IA</a>
+        <a href="#contato" class="mobile-link block py-2 text-sm text-zinc-300 hover:text-[#ff5c6c]">Contato</a>
+      </div>
+    </header>
+
+    <!-- Seletor Flutuante de Modo da Malha de Fundo -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-2 max-w-[95vw]">
+      <div class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto">
+        <span class="hidden sm:inline-block pl-2.5 pr-1 text-[10px] font-mono uppercase tracking-widest text-zinc-500">Malha</span>
+        <button data-mode="nucleo" class="mode-btn active px-3 py-1.5 rounded-xl border border-transparent text-xs font-mono text-zinc-300 hover:text-[#ff5c6c] cursor-pointer whitespace-nowrap">Núcleo</button>
+        <button data-mode="raizes" class="mode-btn px-3 py-1.5 rounded-xl border border-transparent text-xs font-mono text-zinc-300 hover:text-[#ff5c6c] cursor-pointer whitespace-nowrap">Raízes</button>
+        <button data-mode="globo" class="mode-btn px-3 py-1.5 rounded-xl border border-transparent text-xs font-mono text-zinc-300 hover:text-[#ff5c6c] cursor-pointer whitespace-nowrap">Globo</button>
+        <button data-mode="fluxo" class="mode-btn px-3 py-1.5 rounded-xl border border-transparent text-xs font-mono text-zinc-300 hover:text-[#ff5c6c] cursor-pointer whitespace-nowrap">Fluxo</button>
+      </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="inicio" class="min-h-screen flex flex-col justify-center pt-24 pb-20 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto w-full">
+        <div class="max-w-3xl space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#ff2e43]/35 bg-[#ff2e43]/10 text-xs font-mono text-[#ff5c6c]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#ff2e43] dot-live"></span>
+            Portfólio 2026 · @offhyuj-B
+          </div>
+
+          <h1 class="text-5xl sm:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.03] text-white">
+            Todo código, <br />
+            <span class="serif-accent text-6xl sm:text-7xl xl:text-[5.2rem] leading-[0.95]">conectado</span>
+            num só lugar.
+          </h1>
+
+          <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl">
+            Desenvolvedor <strong class="text-white font-semibold">Full Stack, Automação &amp; Cloud</strong> transformando ideias e processos em sistemas reais com <strong class="text-zinc-200">React, Next.js, Node.js, TypeScript, Python, AWS, SQL, n8n</strong> e <strong class="text-zinc-200">IA</strong>.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#projetos" class="red-btn px-6 py-3 rounded-xl text-sm font-bold inline-flex items-center gap-2">
+              Ver Projetos
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <button id="hero-copy-email" class="px-5 py-3 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 text-zinc-100 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+              Copiar E-mail
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Cards de Status -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-14">
+          <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-[#ff5c6c]">Fontes · Integrações</span>
+              <span id="live-ev-rate" class="font-mono text-[11px] text-zinc-400 tabular-nums">1.249 req/s</span>
+            </div>
+            <ul class="space-y-2 font-mono text-xs mb-3">
+              <li class="flex justify-between py-1 border-b border-white/[0.06]">
+                <span class="text-zinc-200">Supabase / PostgreSQL</span><span class="text-[#ff5c6c]">online</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-white/[0.06]">
+                <span class="text-zinc-200">TomTom API</span><span class="text-[#ff5c6c]">12ms</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-white/[0.06]">
+                <span class="text-zinc-200">n8n Workflows</span><span class="text-white">ativo</span>
+              </li>
+              <li class="flex justify-between py-1">
+                <span class="text-zinc-200">AWS Cloud</span><span class="text-zinc-400">saudável</span>
+              </li>
+            </ul>
+            <p class="text-xs text-zinc-500">Bancos, APIs e automações conectados numa só rede.</p>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-3xl font-bold font-mono text-[#ff2e43]">+32%</div>
+                <p class="text-xs text-zinc-400 mt-0.5">Projetos &amp; Entregas</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-[#ff2e43]/15 border border-[#ff2e43]/30 font-mono text-[10px] text-[#ff5c6c]">2026</span>
+            </div>
+            <div class="my-4 h-24 w-full">
+              <svg viewBox="0 0 280 90" class="w-full h-full overflow-visible" fill="none">
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff2e43" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#ff2e43" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 78 L45 64 L90 68 L135 46 L180 50 L225 28 L272 18 L272 90 L0 90 Z" fill="url(#chartGrad)" />
+                <path d="M0 78 L45 64 L90 68 L135 46 L180 50 L225 28 L272 18" stroke="#ff2e43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="272" cy="18" r="5" fill="#090607" stroke="#ff2e43" stroke-width="2.5" />
+              </svg>
+            </div>
+            <div class="flex justify-between font-mono text-[10px] text-zinc-500">
+              <span>Jan</span><span>Evolução contínua</span><span>Dez</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-[#ff5c6c]">Stack Principal</span>
+              <span class="w-2 h-2 rounded-full bg-[#ff2e43] dot-live"></span>
+            </div>
+            <div class="flex flex-wrap gap-2 my-3">
+              <span class="px-3 py-1.5 rounded-xl bg-[#ff2e43]/15 border border-[#ff2e43]/35 font-mono text-xs text-[#ff5c6c]">AWS</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#e11d48]/15 border border-[#e11d48]/35 font-mono text-xs text-rose-300">PostgreSQL</span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-xs text-zinc-200">Next.js</span>
+              <span class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-xs text-zinc-200">TypeScript</span>
+            </div>
+            <div class="pt-3 border-t border-white/[0.06] flex justify-between font-mono text-xs">
+              <span class="text-zinc-400">Verificações hoje</span>
+              <span id="live-checks-counter" class="text-[#ff5c6c] font-bold tabular-nums">1.208</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE & EXPERIÊNCIA -->
+    <section id="sobre" class="py-24 px-4 sm:px-8 border-t border-[#ff2e43]/15">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#ff5c6c]">01. Trajetória</span>
+          <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2">
+            Sobre &amp; <span class="serif-accent font-normal text-5xl sm:text-6xl">Experiência</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-panel rounded-3xl p-7 sm:p-9 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.07]">
+              <div>
+                <h3 class="text-2xl font-bold text-white">Danilo Brambilla</h3>
+                <p class="font-mono text-xs text-[#ff5c6c] mt-0.5">São Paulo, Brasil · @offhyuj-B</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#ff2e43]/15 border border-[#ff2e43]/35 font-mono text-[11px] text-[#ff5c6c]">
+                Full Stack &amp; Automação
+              </span>
+            </div>
+
+            <p class="text-zinc-300 leading-relaxed text-sm sm:text-base">
+              Sou <strong class="text-white">Analista de Suporte e Desenvolvimento</strong>, focado em manutenção de infraestrutura de TI, desenvolvimento de sistemas internos e automação de rotinas operacionais.
+            </p>
+            <p class="text-zinc-400 leading-relaxed text-sm sm:text-base">
+              Atuo conectando front-end moderno (<strong class="text-zinc-200">React, Next.js, TypeScript</strong>), back-end e APIs (<strong class="text-zinc-200">Node.js, Python, REST</strong>), bancos de dados (<strong class="text-zinc-200">PostgreSQL, Supabase</strong>), nuvem (<strong class="text-zinc-200">AWS</strong>) e automações (<strong class="text-zinc-200">n8n e IA</strong>).
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            <div class="glass-panel rounded-3xl p-7 flex-1">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-[#ff5c6c]">Experiência Profissional</span>
+              <div class="mt-4 pl-4 border-l-2 border-[#ff2e43]/50 space-y-2">
+                <h4 class="text-lg font-bold text-white">Comando Sistemas de Segurança</h4>
+                <p class="font-mono text-xs text-[#ff5c6c]">Analista de Suporte e Desenvolvimento</p>
+                <p class="text-sm text-zinc-400 leading-relaxed pt-1">
+                  Manutenção de infraestrutura de TI, desenvolvimento de sistemas internos, resolução ágil de incidentes e automação de rotinas para eficiência operacional.
+                </p>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-7">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-[#ff5c6c]">Formação Acadêmica</span>
+              <div class="mt-4 pl-4 border-l-2 border-[#e11d48]/50 space-y-1">
+                <h4 class="text-lg font-bold text-white">Análise e Desenvolvimento de Sistemas</h4>
+                <p class="font-mono text-xs text-zinc-400">Conclusão prevista em 2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS & HABILIDADES -->
+    <section id="servicos" class="py-24 px-4 sm:px-8 border-t border-[#ff2e43]/15">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-10">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#ff5c6c]">02. Competências</span>
+          <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2">
+            Serviços &amp; <span class="serif-accent font-normal text-5xl sm:text-6xl">Habilidades</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 mb-8">
+          <button data-service-tab="web" class="service-tab active px-4 py-2 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] text-xs sm:text-sm font-mono text-zinc-300 cursor-pointer">Desenvolvimento Web</button>
+          <button data-service-tab="apis" class="service-tab px-4 py-2 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] text-xs sm:text-sm font-mono text-zinc-300 cursor-pointer">Sistemas &amp; APIs</button>
+          <button data-service-tab="cloud" class="service-tab px-4 py-2 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] text-xs sm:text-sm font-mono text-zinc-300 cursor-pointer">Dados &amp; Cloud/AWS</button>
+          <button data-service-tab="auto" class="service-tab px-4 py-2 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] text-xs sm:text-sm font-mono text-zinc-300 cursor-pointer">Automação &amp; IA</button>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- PROJETOS -->
+    <section id="projetos" class="py-24 px-4 sm:px-8 border-t border-[#ff2e43]/15">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#ff5c6c]">03. Portfólio</span>
+            <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2">
+              Projetos em <span class="serif-accent font-normal text-5xl sm:text-6xl">Destaque</span>
+            </h2>
+          </div>
+          <a href="https://github.com/offhyuj-B" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-[#ff5c6c] hover:underline">
+            Ver todos no GitHub →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
+          <article class="glass-panel rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-[#ff5c6c] mb-2">SISTEMA WEB • LOGÍSTICA</div>
+              <h3 class="text-2xl font-bold text-white mb-3">Melhor Envio — Gestão Logística</h3>
+              <p class="text-sm text-zinc-400 leading-relaxed mb-5">
+                Sistema web para gestão de entregas, frota e roteirização inteligente integrado com Supabase/PostgreSQL e cálculo de rotas via API da TomTom.
+              </p>
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[#ff2e43]/15 border border-[#ff2e43]/30 text-[#ff5c6c]">Next.js</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-white/[0.04] border border-white/10 text-zinc-200">TypeScript</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[#e11d48]/15 border border-[#e11d48]/30 text-rose-300">Supabase/PostgreSQL</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-white/[0.04] border border-white/10 text-zinc-200">API TomTom</span>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-white/[0.07]">
+              <a href="https://github.com/offhyuj-B/melhor-envio-logistica" target="_blank" rel="noopener noreferrer" class="red-btn px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+                Ver Repositório →
+              </a>
+            </div>
+          </article>
+
+          <article class="glass-panel rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[11px] text-[#ff5c6c] mb-2">LANDING PAGE • CONVERSÃO</div>
+              <h3 class="text-2xl font-bold text-white mb-3">Motocell — Assistência Técnica</h3>
+              <p class="text-sm text-zinc-400 leading-relaxed mb-5">
+                Landing page comercial responsiva em Dark Mode para assistência técnica Apple e Android, focada em conversão direta via WhatsApp.
+              </p>
+              <div class="flex flex-wrap gap-2 mb-6">
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[#ff2e43]/15 border border-[#ff2e43]/30 text-[#ff5c6c]">HTML5</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-white/[0.04] border border-white/10 text-zinc-200">CSS3</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-white/[0.04] border border-white/10 text-zinc-200">JavaScript</span>
+                <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-[#e11d48]/15 border border-[#e11d48]/30 text-rose-300">Dark Mode</span>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-white/[0.07] flex flex-wrap gap-3">
+              <a href="https://offhyuj-b.github.io/motocell-landing-page/" target="_blank" rel="noopener noreferrer" class="red-btn px-5 py-2.5 rounded-xl text-xs font-bold">
+                Visualizar Site →
+              </a>
+              <a href="https://github.com/offhyuj-B/motocell-landing-page" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 text-zinc-100 text-xs font-semibold">
+                Código no GitHub
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASA DA IA — MINI-MUNDO RPG PIXEL ART 3/4 -->
+    <section id="casa-ia" class="py-24 px-4 sm:px-8 border-t border-[#ff2e43]/15">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#ff5c6c]">04. Mini-Mundo RPG Pixel Art</span>
+            <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2">
+              Casa da <span class="serif-accent font-normal text-5xl sm:text-6xl">IA</span>
+            </h2>
+            <p class="text-zinc-400 text-sm sm:text-base mt-2 max-w-2xl">
+              Pixel art 3/4 com <strong class="text-zinc-200">Cozinha Inox</strong>, <strong class="text-zinc-200">Mesa de Jantar</strong>, <strong class="text-zinc-200">Quarto</strong> (3 visuais no guarda-roupa), <strong class="text-zinc-200">Sala &amp; Setup Dev</strong> e <strong class="text-zinc-200">Mini Academia</strong>. O personagem faz atividades longas (15–30s), come na mesa e sai para o mercado trazendo sacola até a geladeira.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs text-[#ff5c6c] px-3.5 py-2 rounded-xl border border-[#ff2e43]/30 bg-[#ff2e43]/10 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-[#ff2e43] dot-live"></span>
+            Estado: <span id="ai-state-badge" class="font-bold text-white">codando</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <!-- Canvas da Casa -->
+          <div class="xl:col-span-8 glass-panel rounded-3xl p-3 sm:p-4 flex flex-col">
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border-2 border-[#ff2e43]/30 bg-[#050304]">
+              <canvas id="ai-house-canvas" width="640" height="400"></canvas>
+              <div id="ai-away-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#090607]/95 border border-[#ff2e43]/70 font-mono text-xs text-[#ff5c6c] shadow-[0_0_20px_rgba(255,46,67,0.45)] whitespace-nowrap">
+                Fora de casa: no mercado... volta em <span id="ai-away-sec" class="text-white font-bold">18</span>s
+              </div>
+            </div>
+
+            <!-- Barra de Progresso -->
+            <div class="mt-3 px-1">
+              <div class="flex items-center justify-between font-mono text-[11px] mb-1">
+                <span id="ai-task-label" class="text-zinc-300">Codando API...</span>
+                <span id="ai-task-timer" class="text-[#ff5c6c] tabular-nums">20s restantes</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-black/60 border border-white/[0.06] overflow-hidden">
+                <div id="ai-task-progress" class="h-full rounded-full bg-gradient-to-r from-[#e11d48] to-[#ff5c6c]" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Botões Interativos -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button data-ai-cmd="coding" class="ai-ctrl-btn active px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Codar]</button>
+                <button data-ai-cmd="cooking" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Cozinhar]</button>
+                <button data-ai-cmd="gym" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Treinar]</button>
+                <button data-ai-cmd="sofa" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Relaxar]</button>
+                <button data-ai-cmd="sleeping" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Dormir]</button>
+                <button data-ai-cmd="outfit" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Trocar Roupa]</button>
+                <button data-ai-cmd="market" class="ai-ctrl-btn px-3 py-1.5 rounded-xl border border-[#ff2e43]/30 bg-white/[0.03] hover:bg-[#ff2e43]/15 font-mono text-[11px] text-zinc-200 cursor-pointer">[Ir ao Mercado]</button>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="ai-speed-btn" class="px-3 py-1.5 rounded-xl border border-[#ff2e43]/35 bg-[#ff2e43]/10 font-mono text-[11px] text-[#ff5c6c] cursor-pointer">1x</button>
+                <button id="ai-pause-btn" class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/[0.04] font-mono text-[11px] text-zinc-200 cursor-pointer">Pausar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Vitais & Log Terminal -->
+          <div class="xl:col-span-4 flex flex-col gap-5">
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-white">Status da IA</h3>
+                <span id="ai-outfit-name" class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-[#ff2e43]/15 border border-[#ff2e43]/30 text-[#ff5c6c]">Clássico X Dev</span>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1"><span class="text-zinc-300">Energia</span><span id="bar-energy-val" class="text-[#ff5c6c]">86%</span></div>
+                <div class="h-2 rounded-full bg-black/60 overflow-hidden"><div id="bar-energy" class="h-full bg-[#ff2e43] transition-all duration-300" style="width:86%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1"><span class="text-zinc-300">Fome</span><span id="bar-hunger-val" class="text-amber-300">28%</span></div>
+                <div class="h-2 rounded-full bg-black/60 overflow-hidden"><div id="bar-hunger" class="h-full bg-amber-400 transition-all duration-300" style="width:28%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1"><span class="text-zinc-300">Foco</span><span id="bar-focus-val" class="text-rose-300">74%</span></div>
+                <div class="h-2 rounded-full bg-black/60 overflow-hidden"><div id="bar-focus" class="h-full bg-[#e11d48] transition-all duration-300" style="width:74%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1"><span class="text-zinc-300">Shape / Humor</span><span id="bar-mood-val" class="text-white">92%</span></div>
+                <div class="h-2 rounded-full bg-black/60 overflow-hidden"><div id="bar-mood" class="h-full bg-[#ff5c6c] transition-all duration-300" style="width:92%"></div></div>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 flex-1 flex flex-col min-h-[210px]">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.08]">
+                <span class="font-mono text-[11px] text-[#ff5c6c]">terminal@casa-ia:~</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ff2e43]"></span>
+              </div>
+              <div id="ai-log" class="font-mono text-[11px] space-y-1.5 text-zinc-300 overflow-y-auto max-h-[210px] pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / CONTATO -->
+    <footer id="contato" class="py-20 pb-28 px-4 sm:px-8 border-t border-[#ff2e43]/15">
+      <div class="max-w-5xl mx-auto">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 text-center">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#ff5c6c]">05. Contato</span>
+          <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mt-3 mb-4">
+            Vamos construir algo <span class="serif-accent font-normal text-5xl sm:text-6xl">incrível</span>?
+          </h2>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 my-8">
+            <div class="px-5 py-3 rounded-xl bg-black/55 border border-[#ff2e43]/30 font-mono text-sm text-[#ff5c6c] select-all">
+              offhyuj@gmail.com
+            </div>
+            <button id="footer-copy-email" class="red-btn px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">
+              <span id="footer-copy-label">Copiar e-mail</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="https://github.com/offhyuj-B" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 hover:border-[#ff2e43]/60 bg-white/[0.03] text-zinc-200 hover:text-[#ff5c6c] text-sm font-medium">
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/danilobrambilla/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 hover:border-[#ff2e43]/60 bg-white/[0.03] text-zinc-200 hover:text-[#ff5c6c] text-sm font-medium">
+              LinkedIn
+            </a>
+          </div>
+        </div>
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-zinc-600 px-2">
+          <span>© 2026 Danilo Brambilla (@offhyuj-B)</span>
+          <span>São Paulo, SP • Brasil</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#ff2e43] text-white font-mono text-xs font-bold shadow-[0_0_24px_rgba(255,46,67,0.6)] opacity-0 pointer-events-none transition-opacity duration-300">
+    Copiado!
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // ---------- 1. MOBILE MENU ----------
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach((a) => {
+          a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+      }
+
+      // ---------- 2. COPY EMAIL ----------
+      const toast = document.getElementById('toast');
+      const footerCopyLabel = document.getElementById('footer-copy-label');
+      let toastTimer = null;
+      function copyEmail() {
+        const ta = document.createElement('textarea');
+        ta.value = 'offhyuj@gmail.com';
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (toast) {
+            toast.textContent = 'Copiado! offhyuj@gmail.com';
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+          }
+          if (footerCopyLabel) footerCopyLabel.textContent = 'Copiado!';
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            if (toast) {
+              toast.classList.add('opacity-0');
+              toast.classList.remove('opacity-100');
+            }
+            if (footerCopyLabel) footerCopyLabel.textContent = 'Copiar e-mail';
+          }, 2200);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+      const heroCopy = document.getElementById('hero-copy-email');
+      const footerCopy = document.getElementById('footer-copy-email');
+      if (heroCopy) heroCopy.addEventListener('click', copyEmail);
+      if (footerCopy) footerCopy.addEventListener('click', copyEmail);
+
+      // ---------- 3. LIVE HERO METRICS ----------
+      const evRateEl = document.getElementById('live-ev-rate');
+      const checksEl = document.getElementById('live-checks-counter');
+      let checksTotal = 1208;
+      setInterval(() => {
+        if (evRateEl) evRateEl.textContent = (1210 + Math.floor(Math.random() * 80)).toLocaleString('pt-BR') + ' req/s';
+        checksTotal += 1 + Math.floor(Math.random() * 3);
+        if (checksEl) checksEl.textContent = checksTotal.toLocaleString('pt-BR');
+      }, 2200);
+
+      // ---------- 4. SERVICES TABS ----------
+      const servicesData = {
+        web: [
+          { tag: 'Frontend', title: 'Landing Pages & Sites Responsivos', desc: 'Interfaces modernas em HTML5, CSS3, React e Next.js focadas em performance e conversão.' },
+          { tag: 'Full Stack', title: 'Painéis & Dashboards', desc: 'Aplicações web completas com autenticação, filtros, métricas ao vivo e design limpo.' },
+          { tag: 'UX / UI', title: 'Design de Experiência', desc: 'Organização visual, dark mode, micro-interações e usabilidade para desktop e mobile.' },
+        ],
+        apis: [
+          { tag: 'Backend', title: 'APIs REST & Integrações', desc: 'Desenvolvimento e consumo de APIs em Node.js, TypeScript e Python com foco em estabilidade.' },
+          { tag: 'Sistemas', title: 'Software Personalizado', desc: 'Sistemas internos sob medida para logística, atendimento e rotinas operacionais.' },
+          { tag: 'Suporte', title: 'Sustentação & Melhorias', desc: 'Diagnóstico ágil de incidentes, manutenção preventiva e evolução contínua de sistemas.' },
+        ],
+        cloud: [
+          { tag: 'Banco de Dados', title: 'SQL, PostgreSQL & Supabase', desc: 'Modelagem relacional, consultas otimizadas e segurança de dados em produção.' },
+          { tag: 'Cloud', title: 'Gestão em Nuvem (AWS)', desc: 'Conceitos de infraestrutura, deploy, monitoramento e disponibilidade na AWS.' },
+          { tag: 'BI / Dados', title: 'Análise de Dados', desc: 'Consolidação de indicadores operacionais e suporte à tomada de decisão.' },
+        ],
+        auto: [
+          { tag: 'Workflows', title: 'Automação com n8n', desc: 'Conexão entre planilhas, APIs, WhatsApp e bancos de dados eliminando tarefas manuais.' },
+          { tag: 'Inteligência Artificial', title: 'Fluxos & Agentes de IA', desc: 'Integração de modelos de IA em rotinas de atendimento, triagem e produtividade.' },
+          { tag: 'Processos', title: 'Otimização Operacional', desc: 'Mapeamento de gargalos e automação de rotinas internas para ganhar escala.' },
+        ],
+      };
+
+      const servicesGrid = document.getElementById('services-grid');
+      function renderServices(key) {
+        if (!servicesGrid) return;
+        const items = servicesData[key] || servicesData.web;
+        servicesGrid.innerHTML = items.map((s) => `
+          <div class="glass-panel rounded-2xl p-6">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-[#ff2e43]/15 border border-[#ff2e43]/30 font-mono text-[10px] text-[#ff5c6c] mb-3">${s.tag}</span>
+            <h3 class="text-lg font-bold text-white mb-2">${s.title}</h3>
+            <p class="text-sm text-zinc-400 leading-relaxed">${s.desc}</p>
+          </div>
+        `).join('');
+      }
+      document.querySelectorAll('.service-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.service-tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderServices(btn.getAttribute('data-service-tab'));
+        });
+      });
+      renderServices('web');
+
+      // ---------- 5. RED INTERACTIVE BACKGROUND CANVAS (4 MODES) ----------
+      const bgCanvas = document.getElementById('neural-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let bgW = 0, bgH = 0, bgMode = 'nucleo', bgTime = 0;
+      const mouse = { x: -9999, y: -9999 };
+
+      function resizeBg() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCanvas.style.width = bgW + 'px';
+        bgCanvas.style.height = bgH + 'px';
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeBg();
+      window.addEventListener('resize', resizeBg);
+      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+      window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          bgMode = btn.getAttribute('data-mode');
+        });
+      });
+
+      const PCOUNT = 80;
+      const pts = Array.from({ length: PCOUNT }, (_, i) => ({
+        x: Math.random() * 1200,
+        y: Math.random() * 800,
+        tx: 0, ty: 0,
+        angle: (i / PCOUNT) * Math.PI * 2,
+        radius: 45 + (i % 7) * 26,
+        phase: Math.random() * Math.PI * 2,
+        size: 1.5 + Math.random() * 2,
+        speed: 0.4 + Math.random() * 0.8,
+      }));
+
+      function drawBg() {
+        bgTime += 0.012;
+        bgCtx.clearRect(0, 0, bgW, bgH);
+        const cx = bgW >= 1024 ? bgW * 0.72 : bgW * 0.5;
+        const cy = bgH * 0.46;
+
+        const g = bgCtx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(bgW, bgH) * 0.4);
+        g.addColorStop(0, 'rgba(255,46,67,0.16)');
+        g.addColorStop(1, 'rgba(9,6,7,0)');
+        bgCtx.fillStyle = g;
+        bgCtx.fillRect(0, 0, bgW, bgH);
+
+        for (let i = 0; i < PCOUNT; i++) {
+          const p = pts[i];
+          if (bgMode === 'nucleo') {
+            const r = p.radius + Math.sin(bgTime * 1.4 + p.phase) * 16;
+            const a = p.angle + bgTime * (0.16 + (i % 3) * 0.07);
+            p.tx = cx + Math.cos(a) * r;
+            p.ty = cy + Math.sin(a) * r * 0.85;
+          } else if (bgMode === 'raizes') {
+            p.tx = bgW * 0.5 + (i / PCOUNT - 0.5) * bgW * 0.9 + Math.sin(bgTime + i * 0.4) * 26;
+            p.ty = bgH - 40 - (Math.sin(bgTime * 0.8 + p.phase) * 0.5 + 0.5) * bgH * 0.78;
+          } else if (bgMode === 'globo') {
+            const phi = Math.acos(1 - 2 * ((i + 0.5) / PCOUNT));
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i + bgTime * 0.45;
+            const gr = Math.min(bgW, bgH) * 0.27;
+            p.tx = cx + gr * Math.sin(phi) * Math.cos(theta);
+            p.ty = cy + gr * Math.cos(phi);
+          } else {
+            p.tx = ((i / PCOUNT) * bgW + bgTime * 60 * p.speed) % bgW;
+            p.ty = ((i % 7) / 6) * bgH * 0.7 + bgH * 0.15 + Math.sin(bgTime * 1.6 + p.phase) * 28;
+          }
+
+          const dx = mouse.x - p.x, dy = mouse.y - p.y;
+          const md = Math.hypot(dx, dy);
+          if (md < 150) {
+            const push = (1 - md / 150) * 18;
+            p.tx -= (dx / (md || 1)) * push;
+            p.ty -= (dy / (md || 1)) * push;
+          }
+          p.x += (p.tx - p.x) * 0.06;
+          p.y += (p.ty - p.y) * 0.06;
+        }
+
+        bgCtx.lineWidth = 1;
+        for (let i = 0; i < PCOUNT; i++) {
+          for (let j = i + 1; j < PCOUNT; j++) {
+            const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+            if (d < 100) {
+              bgCtx.strokeStyle = `rgba(255,46,67,${((1 - d / 100) * 0.22).toFixed(3)})`;
+              bgCtx.beginPath();
+              bgCtx.moveTo(pts[i].x, pts[i].y);
+              bgCtx.lineTo(pts[j].x, pts[j].y);
+              bgCtx.stroke();
+            }
+          }
+        }
+
+        for (let i = 0; i < PCOUNT; i++) {
+          const p = pts[i];
+          bgCtx.fillStyle = i % 3 === 0 ? '#ff5c6c' : '#ff2e43';
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+
+      // ---------- 6. CASA DA IA — PIXEL ART 3/4 (640x400) ----------
+      const canvas = document.getElementById('ai-house-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const OUT = '#0d0b0e';
+
+      function pRect(x, y, w, h, fill, border = OUT) {
+        ctx.fillStyle = border;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        ctx.fillStyle = fill;
+        ctx.fillRect(Math.round(x) + 2, Math.round(y) + 2, Math.max(0, Math.round(w) - 4), Math.max(0, Math.round(h) - 4));
+      }
+
+      // Visuais disponíveis nas folhas de sprites
+      const outfits = [
+        { name: 'Clássico X Dev', sheet: 'branco' },
+        { name: 'Street Vermelho', sheet: 'vermelho' },
+        { name: 'Dev Casual / Inverno', sheet: 'preto' },
+      ];
+
+      const spriteBranco = new Image();
+      const spriteVermelho = new Image();
+      const spritePreto = new Image();
+      const spriteSheets = Object.create(null);
+
+      function prepareSpriteSheet(image, key) {
+        const probe = document.createElement('canvas');
+        probe.width = image.naturalWidth;
+        probe.height = image.naturalHeight;
+        const probeCtx = probe.getContext('2d', { willReadFrequently: true });
+        probeCtx.drawImage(image, 0, 0);
+        const imageData = probeCtx.getImageData(0, 0, probe.width, probe.height);
+        // The PNGs include a label gutter and trailing margin around the eight sprite frames.
+        const slotWidth = probe.width / 10;
+        const frameHeight = probe.height / 12;
+        const frameBounds = Array.from({ length: 12 }, () => Array(8).fill(null));
+
+        for (let row = 0; row < 12; row++) {
+          for (let column = 0; column < 8; column++) {
+            const xStart = Math.max(0, Math.floor((column + 1) * slotWidth - 8));
+            const xEnd = Math.min(probe.width, Math.ceil((column + 2) * slotWidth + 8));
+            const yStart = Math.floor(row * frameHeight);
+            const yEnd = Math.min(probe.height, Math.ceil((row + 1) * frameHeight));
+            let left = probe.width, top = probe.height, right = -1, bottom = -1;
+
+            for (let y = yStart; y < yEnd; y++) {
+              for (let x = xStart; x < xEnd; x++) {
+                if (imageData.data[(y * probe.width + x) * 4 + 3] === 0) continue;
+                left = Math.min(left, x);
+                top = Math.min(top, y);
+                right = Math.max(right, x);
+                bottom = Math.max(bottom, y);
+              }
+            }
+
+            if (right >= left && bottom >= top) {
+              frameBounds[row][column] = {
+                x: left,
+                y: top,
+                width: right - left + 1,
+                height: bottom - top + 1,
+              };
+            } else {
+              console.error(`Sprite ${key}: frame ausente na linha ${row}, coluna ${column}.`);
+            }
+          }
+        }
+
+        spriteSheets[key] = { image, bounds: frameBounds };
+      }
+
+      [
+        [spriteBranco, 'branco', './assets/branco.png'],
+        [spriteVermelho, 'vermelho', './assets/vermelho.png'],
+        [spritePreto, 'preto', './assets/preto.png'],
+      ].forEach(([image, key, src]) => {
+        image.onload = () => prepareSpriteSheet(image, key);
+        image.onerror = () => console.error(`Não foi possível carregar o sprite da Casa da IA: ${src}`);
+        image.src = src;
+      });
+
+      const stations = {
+        coding:  { x: 175, y: 382, label: 'Cadeira do Setup Dev' },
+        stove:   { x: 106, y: 188, label: 'Fogão' },
+        dining:  { x: 164, y: 218, label: 'Cadeira da Mesa de Jantar' },
+        fridge:  { x: 268, y: 184, label: 'Geladeira Inox' },
+        sofa:    { x: 112, y: 270, label: 'Almofada do meio do sofá' },
+        sleeping:{ x: 428, y: 118, label: 'Centro da cama' },
+        outfit:  { x: 532, y: 142, label: 'Guarda-roupa' },
+        gym:     { x: 386, y: 304, label: 'Esteira / Academia' },
+        door:    { x: 306, y: 370, label: 'Porta de entrada' },
+      };
+
+      const taskMeta = {
+        coding:   { label: 'Codando API...',     min: 18, max: 26, thought: 'codando API...' },
+        cooking:  { label: 'Preparando comida',  min: 18, max: 24, thought: 'fazendo rangão!' },
+        gym:      { label: 'Treinando...',       min: 18, max: 26, thought: 'foco no treino!' },
+        sofa:     { label: 'Relaxando no sofá',  min: 15, max: 22, thought: 'descansando...' },
+        sleeping: { label: 'Dormindo...',        min: 20, max: 28, thought: 'Zzz...' },
+        outfit:   { label: 'Trocando de roupa',  min: 10, max: 14, thought: 'novo visual!' },
+        market:   { label: 'No mercado...',      min: 16, max: 22, thought: 'indo ao mercado' },
+      };
+
+      const ai = {
+        x: 175, y: 382,
+        state: 'coding',
+        targetState: 'coding',
+        cookPhase: 'none',   // none | stove | eating
+        marketPhase: 'none', // none | exiting | away | returning
+        gymMode: 0,
+        walking: false,
+        hidden: false,
+        carryingPlate: false,
+        carryingBag: false,
+        doorOpen: 0,
+        fridgeOpen: false,
+        wardrobeOpen: false,
+        facing: 1,
+        facingY: 0,
+        elapsed: 0,
+        duration: 20,
+        awayTimer: 0,
+        outfitApplied: false,
+        energy: 86, hunger: 28, focus: 74, mood: 92,
+        outfitIdx: 0,
+        paused: false, speed: 1,
+        thought: 'codando API...',
+        blinkTimer: 0,
+      };
+
+      const aiLogEl = document.getElementById('ai-log');
+      const aiStateBadge = document.getElementById('ai-state-badge');
+      const aiOutfitName = document.getElementById('ai-outfit-name');
+      const aiTaskLabel = document.getElementById('ai-task-label');
+      const aiTaskTimer = document.getElementById('ai-task-timer');
+      const aiTaskProgress = document.getElementById('ai-task-progress');
+      const aiAwayBanner = document.getElementById('ai-away-banner');
+      const aiAwaySec = document.getElementById('ai-away-sec');
+
+      function randRange(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+      function addLog(msg) {
+        if (!aiLogEl) return;
+        const ts = new Date().toTimeString().slice(0, 5);
+        const div = document.createElement('div');
+        div.innerHTML = `<span class="text-zinc-500">${ts}</span> <span class="text-[#ff5c6c]">&gt;</span> ${msg}`;
+        aiLogEl.appendChild(div);
+        while (aiLogEl.children.length > 26) aiLogEl.removeChild(aiLogEl.firstChild);
+        aiLogEl.scrollTop = aiLogEl.scrollHeight;
+      }
+
+      function setAiState(next, reason) {
+        const meta = taskMeta[next] || taskMeta.sofa;
+        ai.targetState = next;
+        ai.elapsed = 0;
+        ai.duration = randRange(meta.min, meta.max);
+        ai.outfitApplied = false;
+        ai.walking = true;
+        ai.hidden = false;
+        ai.fridgeOpen = false;
+        ai.wardrobeOpen = false;
+        ai.carryingBag = false;
+        ai.carryingPlate = false;
+        ai.cookPhase = next === 'cooking' ? 'stove' : 'none';
+        ai.marketPhase = next === 'market' ? 'exiting' : 'none';
+        if (next === 'gym') ai.gymMode = Math.floor(Math.random() * 3);
+        ai.thought = meta.thought;
+        if (aiStateBadge) aiStateBadge.textContent = next === 'market' ? 'indo ao mercado' : next;
+        if (aiAwayBanner) aiAwayBanner.classList.add('hidden');
+
+        addLog(`AI escolheu <strong class="text-white">${next}</strong> por <span class="text-[#ff5c6c]">${ai.duration}s</span>${reason ? ` (${reason})` : ''}`);
+        document.querySelectorAll('.ai-ctrl-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-ai-cmd') === next);
+        });
+      }
+
+      document.querySelectorAll('.ai-ctrl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setAiState(btn.getAttribute('data-ai-cmd'), 'manual'));
+      });
+      const speedBtn = document.getElementById('ai-speed-btn');
+      if (speedBtn) speedBtn.addEventListener('click', () => { ai.speed = ai.speed === 1 ? 2 : 1; speedBtn.textContent = ai.speed + 'x'; });
+      const pauseBtn = document.getElementById('ai-pause-btn');
+      if (pauseBtn) pauseBtn.addEventListener('click', () => { ai.paused = !ai.paused; pauseBtn.textContent = ai.paused ? 'Retomar' : 'Pausar'; });
+
+      function moveTowards(tx, ty, speed, dt) {
+        const dx = tx - ai.x, dy = ty - ai.y;
+        const d = Math.hypot(dx, dy);
+        if (d <= 3) { ai.x = tx; ai.y = ty; return true; }
+        ai.facing = dx >= 0 ? 1 : -1;
+        ai.facingY = Math.abs(dy) > Math.abs(dx) * 0.75 ? (dy >= 0 ? 1 : -1) : 0;
+        const step = Math.min(d, speed * dt);
+        ai.x += (dx / d) * step;
+        ai.y += (dy / d) * step;
+        return false;
+      }
+
+      function updateAi(dt) {
+        if (ai.paused) return;
+        const sDt = dt * ai.speed;
+        ai.blinkTimer += sDt;
+        ai.doorOpen = Math.max(0, ai.doorOpen - dt * 1.4);
+
+        if (ai.targetState === 'market') {
+          if (ai.marketPhase === 'exiting') {
+            const arrived = moveTowards(stations.door.x, stations.door.y, 100, sDt);
+            if (Math.hypot(ai.x - stations.door.x, ai.y - stations.door.y) < 32) ai.doorOpen = 1;
+            if (arrived) {
+              ai.hidden = true;
+              ai.walking = false;
+              ai.marketPhase = 'away';
+              ai.awayTimer = ai.duration;
+              if (aiStateBadge) aiStateBadge.textContent = 'no mercado';
+              if (aiAwayBanner) aiAwayBanner.classList.remove('hidden');
+              addLog('Saiu pela porta para o <strong class="text-white">mercado</strong>');
+            }
+          } else if (ai.marketPhase === 'away') {
+            ai.awayTimer -= sDt;
+            ai.elapsed = ai.duration - Math.max(0, ai.awayTimer);
+            if (aiAwaySec) aiAwaySec.textContent = Math.max(0, Math.ceil(ai.awayTimer));
+            if (ai.awayTimer <= 0) {
+              ai.hidden = false;
+              ai.walking = true;
+              ai.carryingBag = true;
+              ai.doorOpen = 1;
+              ai.marketPhase = 'returning';
+              ai.thought = 'voltei com compras!';
+              if (aiStateBadge) aiStateBadge.textContent = 'guardando compras';
+              if (aiAwayBanner) aiAwayBanner.classList.add('hidden');
+              addLog('Voltou do mercado com <strong class="text-[#ff5c6c]">sacola</strong>!');
+            }
+          } else if (ai.marketPhase === 'returning') {
+            if (moveTowards(stations.fridge.x, stations.fridge.y, 95, sDt)) {
+              ai.walking = false;
+              ai.carryingBag = false;
+              ai.fridgeOpen = true;
+              ai.hunger = Math.max(0, ai.hunger - 40);
+              ai.mood = Math.min(100, ai.mood + 10);
+              addLog('Guardou compras na <strong class="text-white">geladeira inox</strong>!');
+              const pool = ['coding', 'cooking', 'sofa', 'gym'];
+              setAiState(pool[Math.floor(Math.random() * pool.length)], 'após mercado');
+            }
+          }
+        } else if (ai.targetState === 'cooking') {
+          if (ai.cookPhase === 'stove') {
+            const arrived = moveTowards(stations.stove.x, stations.stove.y, 92, sDt);
+            ai.walking = !arrived;
+            if (arrived) {
+              ai.state = 'cooking';
+              ai.facingY = -1;
+              ai.fridgeOpen = true;
+              ai.elapsed += sDt;
+              ai.thought = 'cozinhando...';
+              if (ai.elapsed >= ai.duration * 0.45) {
+                ai.cookPhase = 'eating';
+                ai.carryingPlate = true;
+                ai.fridgeOpen = false;
+                ai.thought = 'indo comer na mesa';
+                addLog('Levando o prato para a <strong class="text-white">mesa de jantar</strong>');
+              }
+            }
+          } else if (ai.cookPhase === 'eating') {
+            const arrived = moveTowards(stations.dining.x, stations.dining.y, 88, sDt);
+            ai.walking = !arrived;
+            if (arrived) {
+              ai.carryingPlate = false;
+              ai.facingY = -1;
+              ai.elapsed += sDt;
+              ai.thought = 'comendo na mesa!';
+              ai.hunger = Math.max(0, ai.hunger - 4.5 * sDt);
+              ai.mood = Math.min(100, ai.mood + 1.5 * sDt);
+              if (ai.elapsed >= ai.duration) {
+                const pool = ['coding', 'sofa', 'gym', 'sleeping', 'outfit'];
+                setAiState(pool[Math.floor(Math.random() * pool.length)], 'refeição concluída');
+              }
+            }
+          }
+        } else {
+          const tg = stations[ai.targetState] || stations.sofa;
+          const arrived = moveTowards(tg.x, tg.y, 94, sDt);
+          ai.walking = !arrived;
+          if (arrived) {
+            if (ai.state !== ai.targetState) {
+              ai.state = ai.targetState;
+              ai.wardrobeOpen = ai.state === 'outfit';
+            }
+            if (ai.state === 'coding') ai.facingY = -1;
+            else if (ai.state === 'sofa') ai.facingY = -1;
+            else if (ai.state === 'stove') ai.facingY = -1;
+            else if (ai.state === 'outfit') ai.facingY = -1;
+            else if (ai.state === 'gym') ai.facingY = -1;
+            else if (ai.state === 'sleeping') ai.facingY = 0;
+            if (ai.targetState === 'outfit' && !ai.outfitApplied) {
+              ai.outfitApplied = true;
+              ai.wardrobeOpen = true;
+              ai.outfitIdx = (ai.outfitIdx + 1) % outfits.length;
+              if (aiOutfitName) aiOutfitName.textContent = outfits[ai.outfitIdx].name;
+              addLog(`Vestiu: <strong class="text-[#ff5c6c]">${outfits[ai.outfitIdx].name}</strong>`);
+            }
+            ai.elapsed += sDt;
+            if (ai.state === 'coding') {
+              ai.energy = Math.max(0, ai.energy - 1.0 * sDt);
+              ai.hunger = Math.min(100, ai.hunger + 1.1 * sDt);
+              ai.focus = Math.min(100, ai.focus + 1.8 * sDt);
+            } else if (ai.state === 'gym') {
+              ai.energy = Math.max(0, ai.energy - 1.5 * sDt);
+              ai.hunger = Math.min(100, ai.hunger + 1.6 * sDt);
+              ai.mood = Math.min(100, ai.mood + 2.0 * sDt);
+            } else if (ai.state === 'sofa') {
+              ai.mood = Math.min(100, ai.mood + 1.8 * sDt);
+              ai.energy = Math.min(100, ai.energy + 0.9 * sDt);
+            } else if (ai.state === 'sleeping') {
+              ai.energy = Math.min(100, ai.energy + 4.0 * sDt);
+              ai.focus = Math.min(100, ai.focus + 1.4 * sDt);
+            }
+            if (ai.elapsed >= ai.duration) {
+              if (ai.energy < 22) setAiState('sleeping', 'energia baixa');
+              else if (ai.hunger > 75) setAiState(Math.random() < 0.5 ? 'market' : 'cooking', 'fome alta');
+              else {
+                const pool = ['coding', 'cooking', 'gym', 'sofa', 'sleeping', 'outfit', 'market'].filter((s) => s !== ai.state);
+                setAiState(pool[Math.floor(Math.random() * pool.length)], 'tarefa concluída');
+              }
+            }
+          }
+        }
+
+        const meta = taskMeta[ai.targetState] || taskMeta.sofa;
+        const rem = Math.max(0, Math.ceil(ai.duration - ai.elapsed));
+        const pct = Math.min(100, (ai.elapsed / ai.duration) * 100);
+        if (aiTaskLabel) aiTaskLabel.textContent = ai.targetState === 'cooking' && ai.cookPhase === 'eating' ? 'Comendo na mesa de jantar' : meta.label;
+        if (aiTaskTimer) aiTaskTimer.textContent = `${rem}s restantes`;
+        if (aiTaskProgress) aiTaskProgress.style.width = pct + '%';
+
+        const e = Math.round(ai.energy), h = Math.round(ai.hunger), f = Math.round(ai.focus), m = Math.round(ai.mood);
+        document.getElementById('bar-energy-val').textContent = e + '%';
+        document.getElementById('bar-energy').style.width = e + '%';
+        document.getElementById('bar-hunger-val').textContent = h + '%';
+        document.getElementById('bar-hunger').style.width = h + '%';
+        document.getElementById('bar-focus-val').textContent = f + '%';
+        document.getElementById('bar-focus').style.width = f + '%';
+        document.getElementById('bar-mood-val').textContent = m + '%';
+        document.getElementById('bar-mood').style.width = m + '%';
+      }
+
+      function drawChibiFallback(px, py, t, outfit, opts) {
+        const { walking, facing, facingY = 0, sleeping, carryingBag, carryingPlate, sweating } = opts;
+        const bob = walking ? Math.round(Math.abs(Math.sin(t * 11)) * 2) : Math.round(Math.sin(t * 2.4));
+        const cy = py - 2 - bob;
+        const step = walking ? Math.sin(t * 11) * 3 : 0;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.beginPath();
+        ctx.ellipse(px, py + 13, 13, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillRect(px - 8, py + 10, 16, 2);
+
+        if (sleeping) {
+          pRect(px - 15, py - 8, 30, 17, '#f7d7bc', '#111111');
+          pRect(px - 17, py - 13, 30, 8, '#202126', '#111111');
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(px - 7, py - 1, 4, 2);
+          ctx.fillRect(px + 3, py - 1, 4, 2);
+          ctx.fillStyle = '#ff2e43';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText('Z', px + 13, py - 12 - ((t * 9) % 9));
+          ctx.fillText('z', px + 21, py - 18 - ((t * 7) % 7));
+          return;
+        }
+
+        // Pernas e tênis em quatro direções
+        if (facingY === -1) {
+          pRect(px - 8, cy + 8, 7, 8, outfit.pants, '#111111');
+          pRect(px + 1, cy + 8, 7, 8, outfit.pants, '#111111');
+          pRect(px - 9, cy + 14 + step * 0.35, 9, 5, outfit.shoe, '#111111');
+          pRect(px, cy + 14 - step * 0.35, 9, 5, outfit.shoe, '#111111');
+          ctx.fillStyle = outfit.shoeSole;
+          ctx.fillRect(px - 8, cy + 18 + step * 0.35, 7, 2);
+          ctx.fillRect(px + 1, cy + 18 - step * 0.35, 7, 2);
+        } else {
+          pRect(px - 8, cy + 8 + step * 0.2, 7, 9, outfit.pants, '#111111');
+          pRect(px + 1, cy + 8 - step * 0.2, 7, 9, outfit.pants, '#111111');
+          pRect(px - 9, cy + 15 + step * 0.45, 9, 5, outfit.shoe, '#111111');
+          pRect(px, cy + 15 - step * 0.45, 9, 5, outfit.shoe, '#111111');
+          ctx.fillStyle = outfit.shoeSole;
+          ctx.fillRect(px - 8, cy + 19 + step * 0.45, 7, 2);
+          ctx.fillRect(px + 1, cy + 19 - step * 0.45, 7, 2);
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(px - 6, cy + 9, 2, 5);
+        ctx.fillRect(px + 3, cy + 9, 2, 5);
+
+        // Tronco, braços e detalhes da roupa
+        pRect(px - 10, cy - 7, 20, 16, outfit.shirt, '#111111');
+        ctx.fillStyle = outfit.accent;
+        ctx.fillRect(px - 7, cy - 5, 2, 11);
+        ctx.fillRect(px + 5, cy - 5, 2, 11);
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fillRect(px - 5, cy - 5, 7, 2);
+        ctx.fillStyle = '#111111';
+        if (outfit.style === 'x-tee') {
+          ctx.fillRect(px - 4, cy - 3, 3, 3); ctx.fillRect(px + 1, cy - 3, 3, 3);
+          ctx.fillRect(px - 2, cy - 1, 4, 3);
+          ctx.fillRect(px - 4, cy + 1, 3, 3); ctx.fillRect(px + 1, cy + 1, 3, 3);
+        } else if (outfit.style === 'hoodie') {
+          ctx.fillRect(px - 6, cy - 5, 12, 3); ctx.fillRect(px - 2, cy - 1, 4, 8);
+          ctx.fillStyle = outfit.accent; ctx.fillRect(px - 5, cy + 2, 2, 6); ctx.fillRect(px + 3, cy + 2, 2, 6);
+        } else if (outfit.style === 'jacket') {
+          ctx.fillRect(px - 1, cy - 6, 2, 13);
+          ctx.fillRect(px - 7, cy + 2, 5, 2); ctx.fillRect(px + 2, cy + 2, 5, 2);
+        } else if (outfit.style === 'sport') {
+          ctx.fillRect(px - 9, cy - 2, 18, 3);
+          ctx.fillStyle = outfit.accent; ctx.fillRect(px - 7, cy + 3, 14, 2);
+        } else {
+          ctx.fillRect(px - 6, cy - 4, 12, 2);
+          ctx.fillRect(px - 2, cy - 1, 4, 7);
+        }
+
+        const armX = facing * 1;
+        pRect(px - 13 - armX * 0.5, cy - 5 - step * 0.25, 5, 11, outfit.shirt, '#111111');
+        pRect(px + 8 - armX * 0.5, cy - 5 + step * 0.25, 5, 11, outfit.shirt, '#111111');
+        ctx.fillStyle = '#f7d7bc';
+        ctx.fillRect(px - 12 - armX * 0.5, cy + 5, 4, 4);
+        ctx.fillRect(px + 8 - armX * 0.5, cy + 5, 4, 4);
+
+        if (carryingBag) {
+          ctx.fillStyle = '#111111'; ctx.fillRect(px + 10, cy - 1, 12, 14);
+          ctx.fillStyle = '#e11d48'; ctx.fillRect(px + 12, cy + 1, 8, 10);
+          ctx.fillStyle = '#ff5c6c'; ctx.fillRect(px + 13, cy + 2, 2, 7);
+          ctx.fillStyle = '#f4f4f5'; ctx.fillRect(px + 14, cy - 3, 5, 4);
+        }
+        if (carryingPlate) {
+          pRect(px + 9, cy - 1, 13, 7, '#f8fafc', '#111111');
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(px + 12, cy + 1, 7, 3);
+        }
+
+        // Cabeça arredondada em pixels
+        pRect(px - 11, cy - 27, 22, 19, '#f7d7bc', '#111111');
+        ctx.fillStyle = '#e9bca5';
+        ctx.fillRect(px - 8, cy - 11, 16, 3);
+        ctx.fillRect(px - 10, cy - 17, 3, 7);
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        ctx.fillRect(px - 7, cy - 23, 7, 3);
+        ctx.fillStyle = '#d79082';
+        ctx.fillRect(px - 9, cy - 14, 4, 2);
+        ctx.fillRect(px + 5, cy - 14, 4, 2);
+
+        // Cabelo preto: contorno, volume, franja, brilho e espinhos
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(px - 13, cy - 31, 26, 6);
+        ctx.fillRect(px - 15, cy - 28, 30, 8);
+        ctx.fillRect(px - 12, cy - 34, 24, 5);
+        ctx.fillRect(px - 9, cy - 38, 7, 6);
+        ctx.fillRect(px - 2, cy - 41, 9, 8);
+        ctx.fillRect(px + 8, cy - 37, 7, 6);
+        ctx.fillRect(px - 16, cy - 32, 5, 8);
+        ctx.fillRect(px + 12, cy - 31, 5, 8);
+        ctx.fillStyle = '#202126';
+        ctx.fillRect(px - 10, cy - 32, 20, 12);
+        ctx.fillRect(px - 12, cy - 28, 24, 7);
+        ctx.fillStyle = '#3a3a40';
+        ctx.fillRect(px - 7, cy - 34, 8, 3);
+        ctx.fillRect(px + 2, cy - 36, 6, 3);
+        ctx.fillRect(px - 12, cy - 29, 3, 5);
+
+        if (facingY === -1) {
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(px - 6, cy - 20, 12, 4);
+          ctx.fillRect(px - 4, cy - 18, 8, 2);
+          ctx.fillStyle = '#202126';
+          ctx.fillRect(px - 8, cy - 23, 16, 3);
+        } else {
+          const blink = Math.sin(ai.blinkTimer * 1.9) > 0.94;
+          const ex = facing * (facingY === 0 ? 1 : 0);
+          ctx.fillStyle = '#111111';
+          if (blink) {
+            ctx.fillRect(px - 7 + ex, cy - 17, 5, 2);
+            ctx.fillRect(px + 3 + ex, cy - 17, 5, 2);
+          } else {
+            ctx.fillRect(px - 7 + ex, cy - 20, 5, 6);
+            ctx.fillRect(px + 2 + ex, cy - 20, 5, 6);
+            ctx.fillStyle = '#f7d7bc';
+            ctx.fillRect(px - 6 + ex, cy - 19, 2, 3);
+            ctx.fillRect(px + 3 + ex, cy - 19, 2, 3);
+          }
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(px - 11, cy - 24, 7, 3);
+          ctx.fillRect(px + 4, cy - 24, 7, 3);
+        }
+
+        if (sweating) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(px + 13, cy - 19 + ((t * 11) % 8), 3, 5);
+          ctx.fillRect(px + 16, cy - 22 + ((t * 8) % 6), 2, 3);
+        }
+      }
+
+      function drawChibiLegacy(px, py, t, outfit, opts) {
+        const { walking, facing, facingY = 0, sleeping, carryingBag, carryingPlate, sweating, state, thought } = opts;
+        const bob = walking ? Math.round(Math.abs(Math.sin(t * 11)) * 2) : Math.round(Math.sin(t * 2.4));
+        const scaleX = facing < 0 ? -1 : 1;
+        const seated = state === 'coding' || state === 'sofa' || state === 'cooking' && ai.cookPhase === 'eating';
+        const resting = sleeping;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath();
+        ctx.ellipse(px, py + (resting ? 3 : 14), resting ? 24 : 13, resting ? 5 : 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cy = py - 2 - bob;
+
+        if (resting) {
+          pRect(px - 25, py - 8, 50, 18, '#f7d7bc', '#111111');
+          pRect(px - 27, py - 12, 20, 10, '#202126', '#111111');
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(px - 18, py - 4, 4, 3);
+          ctx.fillRect(px - 9, py - 4, 4, 3);
+          ctx.fillStyle = outfit.shirt;
+          ctx.fillRect(px - 7, py - 7, 30, 13);
+          ctx.fillStyle = outfit.pants;
+          ctx.fillRect(px + 17, py - 5, 12, 8);
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(px - 4, py - 4, 4, 4);
+          ctx.fillRect(px + 4, py - 4, 4, 4);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(px + 29, py - 7, 8, 3);
+          ctx.fillStyle = '#ff2e43';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText('Z', px + 12, py - 19 - ((t * 8) % 8));
+          ctx.fillText('z', px + 19, py - 25 - ((t * 6) % 6));
+        } else {
+          ctx.save();
+          ctx.translate(px, cy);
+          ctx.scale(scaleX, 1);
+
+          const step = walking ? Math.sin(t * 11) * 2 : 0;
+
+          // Shoes
+          pRect(-8, seated ? 7 : 9 + step, 7, seated ? 4 : 5, outfit.shoe, '#111111');
+          pRect(1, seated ? 7 : 9 - step, 7, seated ? 4 : 5, outfit.shoe, '#111111');
+          ctx.fillStyle = outfit.shoeSole;
+          ctx.fillRect(-7, seated ? 10 : 13 + step, 5, 2);
+          ctx.fillRect(2, seated ? 10 : 13 - step, 5, 2);
+
+          // Legs and pants
+          pRect(-8, seated ? -1 : 3, 7, seated ? 9 : 10, outfit.pants, '#111111');
+          pRect(1, seated ? -1 : 3, 7, seated ? 9 : 10, outfit.pants, '#111111');
+          ctx.fillStyle = outfit.accent;
+          ctx.fillRect(-6, seated ? 1 : 5, 3, seated ? 5 : 6);
+          ctx.fillRect(3, seated ? 1 : 5, 3, seated ? 5 : 6);
+
+          // Torso with clothes and folds
+          pRect(-10, -13, 20, 15, outfit.shirt, '#111111');
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(-6, -10, 7, 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.fillRect(5, -8, 3, 7);
+          ctx.fillRect(-7, -2, 14, 2);
+
+          if (outfit.style === 'x-tee') {
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(-5, -10, 3, 3); ctx.fillRect(2, -10, 3, 3);
+            ctx.fillRect(-3, -8, 6, 3);
+            ctx.fillRect(-5, -6, 3, 3); ctx.fillRect(2, -6, 3, 3);
+          } else if (outfit.style === 'hoodie') {
+            ctx.fillStyle = '#111111'; ctx.fillRect(-6, -12, 12, 3); ctx.fillRect(-2, -7, 4, 7);
+            ctx.fillStyle = outfit.accent; ctx.fillRect(-5, -5, 2, 5); ctx.fillRect(3, -5, 2, 5);
+          } else if (outfit.style === 'jacket') {
+            ctx.fillStyle = outfit.accent; ctx.fillRect(-1, -12, 2, 13);
+            ctx.fillStyle = '#111111'; ctx.fillRect(-6, -4, 5, 2); ctx.fillRect(1, -4, 5, 2);
+          } else if (outfit.style === 'sport') {
+            ctx.fillStyle = outfit.accent; ctx.fillRect(-9, -6, 18, 3); ctx.fillRect(-7, -2, 14, 2);
+          } else {
+            ctx.fillStyle = '#111111'; ctx.fillRect(-6, -11, 12, 2); ctx.fillRect(-2, -7, 4, 7);
+          }
+
+          // Arms
+          pRect(-14, -11 - step * 0.2, 5, 11, outfit.style === 'sport' ? '#f7d7bc' : outfit.shirt, '#111111');
+          pRect(9, -11 + step * 0.2, 5, 11, outfit.style === 'sport' ? '#f7d7bc' : outfit.shirt, '#111111');
+          ctx.fillStyle = '#f7d7bc';
+          ctx.fillRect(-13, -2, 4, 4); ctx.fillRect(10, -2, 4, 4);
+
+          // Head
+          pRect(-11, -31, 22, 19, '#f7d7bc', '#111111');
+          ctx.fillStyle = '#e4ad98'; ctx.fillRect(-8, -15, 16, 3);
+          ctx.fillStyle = '#df8e82'; ctx.fillRect(-9, -20, 4, 2); ctx.fillRect(5, -20, 4, 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fillRect(-7, -27, 7, 3);
+
+          // Hair contour, spikes and highlights
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(-13, -35, 26, 6);
+          ctx.fillRect(-15, -32, 30, 9);
+          ctx.fillRect(-12, -39, 7, 7);
+          ctx.fillRect(-5, -43, 9, 9);
+          ctx.fillRect(5, -40, 8, 7);
+          ctx.fillRect(-17, -34, 5, 8);
+          ctx.fillRect(12, -34, 5, 8);
+          ctx.fillStyle = '#202126';
+          ctx.fillRect(-12, -36, 24, 12);
+          ctx.fillRect(-14, -31, 28, 7);
+          ctx.fillStyle = '#3b3b42';
+          ctx.fillRect(-8, -36, 8, 3); ctx.fillRect(2, -38, 6, 3);
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(-6, -25, 5, 5); ctx.fillRect(1, -25, 5, 5);
+
+          // Eyes and blink
+          const blink = Math.sin(ai.blinkTimer * 1.9) > 0.94;
+          ctx.fillStyle = '#111111';
+          if (blink) {
+            ctx.fillRect(-7, -20, 5, 2); ctx.fillRect(2, -20, 5, 2);
+          } else {
+            ctx.fillRect(-7, -23, 5, 6); ctx.fillRect(2, -23, 5, 6);
+            ctx.fillStyle = '#f7d7bc'; ctx.fillRect(-6, -22, 2, 3); ctx.fillRect(3, -22, 2, 3);
+          }
+
+          ctx.restore();
+
+          if (carryingBag) {
+            pRect(px + (scaleX > 0 ? 11 : -24), py - 12, 13, 14, '#e11d48', '#111111');
+            ctx.fillStyle = '#111111'; ctx.fillRect(px + (scaleX > 0 ? 15 : -20), py - 15, 6, 4);
+            ctx.fillStyle = '#ff8a96'; ctx.fillRect(px + (scaleX > 0 ? 14 : -21), py - 8, 2, 7);
+          }
+          if (carryingPlate) {
+            pRect(px + (scaleX > 0 ? 10 : -23), py - 18, 13, 7, '#f8fafc', '#111111');
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(px + (scaleX > 0 ? 13 : -20), py - 16, 6, 3);
+          }
+          if (sweating) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(px + 15, py - 43 + ((t * 11) % 8), 3, 5);
+          }
+        }
+
+        // Indicator is kept above the sprite, never over the face.
+        if (thought && !resting) {
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
+          const label = resting ? 'Zzz...' : thought;
+          const tw = ctx.measureText(label).width + 12;
+          const bx = Math.max(8, Math.min(632 - tw, px - tw / 2));
+          const by = resting ? py - 74 : py - 82 - bob;
+          pRect(bx, by, tw, 18, '#090607', '#ff2e43');
+          ctx.fillStyle = '#ff8a96'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(label, bx + tw / 2, by + 9);
+        }
+      }
+
+      function drawChibi(px, py, t, outfit, opts) {
+        const sheet = spriteSheets[outfit.sheet];
+        if (!sheet || ai.hidden) return;
+
+        const { walking, facing, facingY, carryingBag, carryingPlate, sleeping, state, thought } = opts;
+        const step = Math.floor(t * 8) % 8;
+        let row;
+        let column;
+
+        if (sleeping || state === 'sleeping') {
+          row = 9;
+          column = Math.floor(t * 1.5) % 8;
+        } else if (state === 'coding' && !walking) {
+          row = 7;
+          column = step;
+        } else if ((state === 'sofa' || state === 'cooking' && ai.cookPhase === 'eating') && !walking) {
+          row = 6;
+          column = state === 'cooking' ? 4 + (Math.floor(t * 1.5) % 4) : Math.floor(t * 1.5) % 4;
+        } else if (state === 'cooking' && ai.cookPhase === 'stove' && !walking) {
+          row = 8;
+          column = Math.floor(t * 3) % 8;
+        } else if (carryingBag) {
+          row = 11;
+          column = Math.floor(t * 5) % 4;
+        } else if (carryingPlate) {
+          row = 11;
+          column = 4 + (Math.floor(t * 5) % 4);
+        } else if (state === 'gym' && !walking) {
+          row = ai.gymMode === 0 ? 5 : 10;
+          column = step;
+        } else if (walking) {
+          row = facingY < 0 ? 3 : facingY > 0 ? 1 : facing < 0 ? 4 : 2;
+          column = step;
+        } else {
+          row = 0;
+          if (facingY > 0) column = facing < 0 ? 7 : 1;
+          else if (facingY < 0) column = facing < 0 ? 5 : 3;
+          else column = facing < 0 ? 6 : 2;
+        }
+
+        const bounds = sheet.bounds[row][column];
+        if (!bounds) return;
+        const frameScale = 78 / bounds.height;
+        const frameWidth = bounds.width * frameScale;
+        const frameTop = py - bounds.height * frameScale;
+
+        if (row !== 9) {
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(px, py + 1, frameWidth * 0.34, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          sheet.image,
+          bounds.x, bounds.y, bounds.width, bounds.height,
+          px - frameWidth / 2, frameTop,
+          frameWidth, bounds.height * frameScale,
+        );
+        ctx.restore();
+
+        if (!sleeping && state !== 'sleeping' && thought) {
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
+          const textWidth = ctx.measureText(thought).width + 12;
+          const boxX = Math.max(8, Math.min(632 - textWidth, px - textWidth / 2));
+          const boxY = frameTop - 22;
+          pRect(boxX, boxY, textWidth, 18, '#090607', '#ff2e43');
+          ctx.fillStyle = '#ff8a96';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(thought, boxX + textWidth / 2, boxY + 9);
+        }
+      }
+
+      function drawHouse(t) {
+        ctx.fillStyle = '#050304';
+        ctx.fillRect(0, 0, 640, 400);
+
+        const x0 = 18, y0 = 16, w0 = 604, h0 = 368;
+
+        // Pisos
+        for (let ty = 0; ty < 6; ty++) {
+          for (let tx = 0; tx < 19; tx++) {
+            ctx.fillStyle = (tx + ty) % 2 === 0 ? '#e4e4e7' : '#d4d4d8';
+            ctx.fillRect(x0 + tx * 16, y0 + 86 + ty * 16, 16, 16);
+          }
+        }
+        for (let py = y0 + 182; py < y0 + h0; py += 14) {
+          ctx.fillStyle = (py / 14) % 2 === 0 ? '#2b2629' : '#231f21';
+          ctx.fillRect(x0, py, 304, 13);
+        }
+        ctx.fillStyle = '#312e33';
+        ctx.fillRect(x0 + 304, y0 + 86, 300, 114);
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(x0 + 304, y0 + 200, 300, 168);
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 1;
+        for (let gy = y0 + 200; gy < y0 + h0; gy += 24) {
+          for (let gx = x0 + 304; gx < x0 + w0; gx += 24) {
+            ctx.strokeRect(gx, gy, 24, 24);
+          }
+        }
+
+        // Parede superior + faixa vermelha
+        ctx.fillStyle = '#1c191c';
+        ctx.fillRect(x0, y0, w0, 86);
+        ctx.fillStyle = '#252024';
+        for (let wx = x0 + 4; wx < x0 + w0; wx += 32) {
+          ctx.fillRect(wx, y0 + 8, 1, 62);
+          ctx.fillRect(wx + 2, y0 + 10, 1, 58);
+        }
+        ctx.fillStyle = '#30272b';
+        ctx.fillRect(x0, y0 + 4, w0, 2);
+        ctx.fillStyle = '#2a2529';
+        ctx.fillRect(x0, y0 + 78, w0, 8);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0, y0 + 84, w0, 2);
+
+        // Divisórias
+        ctx.fillStyle = '#090607';
+        ctx.fillRect(x0 + 302, y0, 4, 180);
+        ctx.fillRect(x0 + 302, y0 + 230, 4, 138);
+
+        // --- COZINHA INOX ---
+        pRect(x0 + 20, y0 + 8, 42, 38, '#9ca3af');
+        pRect(x0 + 14, y0 + 40, 54, 10, '#6b7280');
+        pRect(x0 + 18, y0 + 56, 48, 38, '#a1a1aa');
+        pRect(x0 + 22, y0 + 60, 16, 10, '#27272a');
+        pRect(x0 + 42, y0 + 60, 16, 10, '#27272a');
+        if (ai.targetState === 'cooking' && ai.cookPhase === 'stove' && !ai.walking) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(x0 + 26, y0 + 62, 8, 5);
+          ctx.fillRect(x0 + 46, y0 + 62, 8, 5);
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          for (let s = 0; s < 3; s++) ctx.fillRect(x0 + 28 + s * 5, y0 + 48 - ((t * 20 + s * 6) % 16), 3, 4);
+        }
+        pRect(x0 + 66, y0 + 56, 132, 38, '#d4d4d8');
+        pRect(x0 + 72, y0 + 62, 34, 14, '#71717a'); // pia
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x0 + 76, y0 + 64, 26, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x0 + 84, y0 + 66, 2, 7);
+        ctx.fillRect(x0 + 94, y0 + 66, 2, 7);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(x0 + 82, y0 + 60, 2, 4);
+        ctx.fillRect(x0 + 96, y0 + 60, 2, 4);
+        pRect(x0 + 118, y0 + 48, 20, 16, '#e11d48'); // batedeira vermelha
+        ctx.fillStyle = '#fda4af';
+        ctx.fillRect(x0 + 124, y0 + 51, 8, 2);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(x0 + 125, y0 + 64, 6, 3);
+        pRect(x0 + 148, y0 + 46, 36, 20, '#52525b'); // micro-ondas
+        pRect(x0 + 152, y0 + 50, 22, 12, '#18181b');
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillRect(x0 + 155, y0 + 53, 14, 6);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(x0 + 178, y0 + 51, 2, 2);
+        ctx.fillRect(x0 + 178, y0 + 57, 2, 2);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        for (let tx = x0 + 70; tx < x0 + 198; tx += 16) {
+          ctx.beginPath(); ctx.moveTo(tx, y0 + 52); ctx.lineTo(tx, y0 + 92); ctx.stroke();
+        }
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x0 + 188, y0 + 59, 2, 18);
+        ctx.fillRect(x0 + 185, y0 + 59, 8, 2);
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(x0 + 188, y0 + 76, 2, 8);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x0 + 194, y0 + 72, 2, 12);
+
+        // Geladeira Duplex Inox
+        pRect(x0 + 206, y0 + 34, 64, 62, '#cbd5e1');
+        if (ai.fridgeOpen) {
+          pRect(x0 + 212, y0 + 40, 52, 50, '#f8fafc');
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(x0 + 218, y0 + 48, 10, 8);
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(x0 + 234, y0 + 48, 12, 8);
+          ctx.fillStyle = '#3b82f6'; ctx.fillRect(x0 + 220, y0 + 64, 10, 12);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0 + 238, y0 + 64, 14, 10);
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(x0 + 237, y0 + 36, 2, 58);
+          ctx.fillRect(x0 + 231, y0 + 54, 3, 14);
+          ctx.fillRect(x0 + 242, y0 + 54, 3, 14);
+        }
+
+        // --- MESA DE JANTAR CENTRAL ---
+        pRect(x0 + 196, y0 + 136, 72, 36, '#7c5339');
+        pRect(x0 + 212, y0 + 136, 40, 36, '#f4f4f5', '#e11d48'); // toalha xadrez
+        ctx.fillStyle = '#e11d48';
+        for (let tx = 0; tx < 4; tx++) {
+          for (let ty = 0; ty < 3; ty++) {
+            if ((tx + ty) % 2 === 0) ctx.fillRect(x0 + 214 + tx * 9, y0 + 138 + ty * 9, 7, 7);
+          }
+        }
+        ctx.fillStyle = '#a16207';
+        ctx.fillRect(x0 + 224, y0 + 151, 14, 9);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x0 + 226, y0 + 152, 10, 5);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0 + 241, y0 + 144, 5, 5);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(x0 + 242, y0 + 145, 3, 3);
+        pRect(x0 + 180, y0 + 144, 16, 20, '#3f3f46'); // cadeira esq
+        pRect(x0 + 268, y0 + 144, 16, 20, '#3f3f46'); // cadeira dir
+        ctx.fillStyle = '#6b442f';
+        ctx.fillRect(x0 + 184, y0 + 162, 3, 8);
+        ctx.fillRect(x0 + 276, y0 + 162, 3, 8);
+        if (ai.targetState === 'cooking' && ai.cookPhase === 'eating' && !ai.walking) {
+          pRect(x0 + 226, y0 + 148, 12, 10, '#ffffff', '#18181b');
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(x0 + 229, y0 + 150, 6, 5);
+        }
+
+        // --- SALA & SETUP DEV ---
+        pRect(x0 + 22, y0 + 192, 240, 96, '#e4e4e7', '#a1a1aa');
+        ctx.fillStyle = 'rgba(225,29,72,0.45)';
+        ctx.fillRect(x0 + 22, y0 + 220, 240, 2);
+        ctx.fillRect(x0 + 22, y0 + 260, 240, 2);
+        pRect(x0 + 106, y0 + 200, 118, 38, '#18181b');
+        pRect(x0 + 114, y0 + 210, 102, 20, '#27272a');
+        pRect(x0 + 118, y0 + 208, 14, 12, '#e11d48');
+
+        pRect(x0 + 24, y0 + 306, 130, 44, '#18181b');
+        pRect(x0 + 36, y0 + 294, 46, 22, '#09090b');
+        pRect(x0 + 88, y0 + 294, 46, 22, '#09090b');
+        ctx.fillStyle = ai.state === 'coding' ? '#ff2e43' : '#27272a';
+        ctx.fillRect(x0 + 40, y0 + 298, 38, 14);
+        ctx.fillRect(x0 + 92, y0 + 298, 38, 14);
+        if (ai.state === 'coding') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x0 + 44, y0 + 302, 16, 2);
+          ctx.fillRect(x0 + 44, y0 + 307, 10 + Math.sin(t * 9) * 4, 2);
+          ctx.fillRect(x0 + 96, y0 + 302, 20, 2);
+        }
+        pRect(x0 + 160, y0 + 310, 30, 42, '#27272a');
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(x0 + 166, y0 + 316, 18, 3);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 169, y0 + 326, 3, 3);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(x0 + 176, y0 + 326, 3, 3);
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillRect(x0 + 55, y0 + 290, 2, 5);
+        ctx.fillRect(x0 + 48, y0 + 289, 16, 2);
+        ctx.fillStyle = 'rgba(255,215,120,0.28)';
+        ctx.fillRect(x0 + 45, y0 + 286, 22, 3);
+        pRect(x0 + 198, y0 + 318, 34, 24, '#27272a');
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 202, y0 + 322, 26, 2);
+        ctx.fillStyle = '#71717a';
+        ctx.fillRect(x0 + 202, y0 + 336, 26, 2);
+
+        // --- QUARTO ---
+        pRect(x0 + 324, y0 + 14, 30, 36, '#f4f4f5');
+        ctx.fillStyle = '#ff2e43'; ctx.fillRect(x0 + 331, y0 + 22, 16, 16);
+        pRect(x0 + 318, y0 + 56, 16, 36, '#27272a');
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(x0 + 320, y0 + 52, 12, 10);
+
+        pRect(x0 + 356, y0 + 42, 114, 78, '#27272a');
+        pRect(x0 + 368, y0 + 48, 38, 20, '#f4f4f5');
+        pRect(x0 + 416, y0 + 48, 38, 20, '#f4f4f5');
+        pRect(x0 + 360, y0 + 70, 106, 46, '#52525b');
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(x0 + 362, y0 + 72, 102, 8);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(x0 + 367, y0 + 82, 88, 2);
+        ctx.fillStyle = '#3f3f46';
+        for (let qx = x0 + 368; qx < x0 + 460; qx += 12) {
+          ctx.fillRect(qx, y0 + 94, 6, 2);
+          ctx.fillRect(qx + 3, y0 + 101, 6, 2);
+          ctx.fillRect(qx, y0 + 108, 6, 2);
+        }
+        ctx.fillStyle = '#e4e4e7';
+        ctx.fillRect(x0 + 370, y0 + 51, 32, 2);
+        ctx.fillRect(x0 + 418, y0 + 51, 32, 2);
+        pRect(x0 + 472, y0 + 74, 18, 30, '#6b442f');
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x0 + 480, y0 + 80, 2, 2);
+        ctx.fillStyle = '#65a30d';
+        ctx.fillRect(x0 + 479, y0 + 67, 4, 9);
+        ctx.fillRect(x0 + 474, y0 + 70, 4, 5);
+        ctx.fillRect(x0 + 484, y0 + 69, 4, 6);
+
+        // Guarda-roupa com 5 cabides coloridos
+        pRect(x0 + 494, y0 + 36, 76, 70, '#3f3f46');
+        if (ai.wardrobeOpen) {
+          pRect(x0 + 500, y0 + 42, 64, 58, '#18181b');
+          ctx.fillStyle = '#a1a1aa'; ctx.fillRect(x0 + 502, y0 + 50, 60, 2);
+          ['#f4f4f5', '#e11d48', '#27272a', '#d4d4d8', '#ff2e43'].forEach((c, i) => {
+            ctx.fillStyle = c;
+            ctx.fillRect(x0 + 505 + i * 11, y0 + 53, 8, 26);
+          });
+        } else {
+          ctx.fillStyle = '#18181b'; ctx.fillRect(x0 + 531, y0 + 38, 2, 66);
+          ctx.fillStyle = '#d4d4d8';
+          ctx.fillRect(x0 + 525, y0 + 66, 3, 12);
+          ctx.fillRect(x0 + 536, y0 + 66, 3, 12);
+        }
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(x0 + 500, y0 + 40, 64, 2);
+        ctx.fillRect(x0 + 500, y0 + 102, 64, 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x0 + 551, y0 + 68, 3, 3);
+        pRect(x0 + 474, y0 + 114, 90, 28, '#3b2630', '#6b2939');
+        ctx.fillStyle = '#5b303c';
+        for (let rx = x0 + 480; rx < x0 + 558; rx += 10) ctx.fillRect(rx, y0 + 120, 4, 2);
+        pRect(x0 + 334, y0 + 100, 18, 28, '#6b442f');
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(x0 + 338, y0 + 96, 10, 5);
+        ctx.fillStyle = 'rgba(251,191,36,0.25)';
+        ctx.fillRect(x0 + 334, y0 + 92, 18, 3);
+
+        // --- MINI ACADEMIA ---
+        pRect(x0 + 324, y0 + 206, 98, 24, '#cbd5e1');
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(x0 + 332, y0 + 210, 82, 16);
+        pRect(x0 + 440, y0 + 208, 60, 20, '#09090b', '#ff2e43');
+        ctx.fillStyle = '#ff2e43';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(new Date().toTimeString().slice(0, 5), x0 + 470, y0 + 218.5);
+
+        pRect(x0 + 326, y0 + 250, 54, 68, '#27272a');
+        pRect(x0 + 334, y0 + 262, 38, 48, '#09090b');
+        if (ai.state === 'gym' && ai.gymMode === 0 && !ai.walking) {
+          ctx.fillStyle = '#ff2e43';
+          ctx.fillRect(x0 + 336, y0 + 266 + ((t * 36) % 38), 34, 3);
+        }
+        pRect(x0 + 408, y0 + 268, 62, 20, '#18181b');
+        ctx.fillStyle = '#d4d4d8'; ctx.fillRect(x0 + 414, y0 + 258, 50, 4);
+        pRect(x0 + 408, y0 + 252, 8, 16, '#e11d48');
+        pRect(x0 + 462, y0 + 252, 8, 16, '#e11d48');
+        pRect(x0 + 408, y0 + 318, 84, 28, '#27272a');
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = '#e4e4e7'; ctx.fillRect(x0 + 416 + i * 18, y0 + 328, 10, 6); }
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(x0 + 416, y0 + 323, 68, 2);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 420, y0 + 336, 4, 2);
+        ctx.fillRect(x0 + 438, y0 + 336, 4, 2);
+        ctx.fillRect(x0 + 456, y0 + 336, 4, 2);
+        pRect(x0 + 500, y0 + 258, 22, 58, '#64748b');
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(x0 + 504, y0 + 262, 14, 48);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.fillRect(x0 + 506, y0 + 264, 2, 30);
+        pRect(x0 + 524, y0 + 326, 12, 20, '#38bdf8');
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(x0 + 526, y0 + 322, 8, 5);
+        ctx.fillStyle = '#71717a';
+        ctx.fillRect(x0 + 548, y0 + 306, 24, 3);
+        ctx.fillRect(x0 + 550, y0 + 302, 5, 11);
+        ctx.fillRect(x0 + 565, y0 + 302, 5, 11);
+        const swing = (ai.state === 'gym' && ai.gymMode === 2 && !ai.walking) ? Math.sin(t * 14) * 5 : 0;
+        ctx.fillStyle = '#71717a'; ctx.fillRect(x0 + 538, y0 + 236, 2, 16);
+        pRect(x0 + 524 + swing, y0 + 252, 30, 62, '#18181b', '#ff2e43');
+
+        // Porta de Entrada
+        pRect(x0 + 278, y0 + h0 - 10, 48, 16, ai.doorOpen > 0.2 ? '#090607' : '#e11d48');
+
+        // Personagem Chibi
+        if (!ai.hidden) {
+          drawChibi(Math.round(ai.x), Math.round(ai.y), t, outfits[ai.outfitIdx], {
+            walking: ai.walking,
+            facing: ai.facing,
+            facingY: ai.facingY,
+            sleeping: ai.state === 'sleeping' && !ai.walking,
+            carryingBag: ai.carryingBag,
+            carryingPlate: ai.carryingPlate,
+            sweating: ai.state === 'gym' && !ai.walking,
+            state: ai.state,
+            thought: ai.thought,
+          });
+        }
+      }
+
+      function furnitureShadow(x, y, w, h) {
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + h, w * 0.46, h * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawDetailedHouse(t) {
+        ctx.fillStyle = '#090607';
+        ctx.fillRect(0, 0, 640, 400);
+        const x0 = 18, y0 = 16, w0 = 604, h0 = 368;
+        let actorDrawnBehindFurniture = false;
+
+        function drawCurrentActor() {
+          if (ai.hidden) return;
+          drawChibi(Math.round(ai.x), Math.round(ai.y), t, outfits[ai.outfitIdx], {
+            walking: ai.walking,
+            facing: ai.facing,
+            facingY: ai.facingY,
+            sleeping: ai.state === 'sleeping' && !ai.walking,
+            carryingBag: ai.carryingBag,
+            carryingPlate: ai.carryingPlate,
+            sweating: ai.state === 'gym' && !ai.walking,
+            state: ai.state,
+            thought: ai.thought,
+          });
+        }
+
+        // Papel de parede, rodapé e faixa vermelha
+        ctx.fillStyle = '#20191c';
+        ctx.fillRect(x0, y0, w0, 104);
+        ctx.fillStyle = '#2a2024';
+        for (let wx = x0 + 8; wx < x0 + w0; wx += 24) {
+          ctx.fillRect(wx, y0 + 10, 2, 68);
+          ctx.fillRect(wx + 7, y0 + 18, 2, 52);
+        }
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(x0, y0 + 82, w0, 8);
+        ctx.fillStyle = '#3b252b';
+        ctx.fillRect(x0, y0 + 90, w0, 14);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0, y0 + 86, w0, 3);
+        ctx.fillStyle = '#8f1730';
+        ctx.fillRect(x0, y0 + 96, w0, 2);
+
+        // Piso em tábuas da sala e cozinha
+        ctx.fillStyle = '#d3d0ca';
+        ctx.fillRect(x0, y0 + 104, 304, 264);
+        for (let py = y0 + 104; py < y0 + h0; py += 24) {
+          ctx.fillStyle = ((py - y0) / 24) % 2 ? '#ddd8d0' : '#c8c3bb';
+          ctx.fillRect(x0, py, 304, 22);
+          ctx.fillStyle = '#aaa49c';
+          ctx.fillRect(x0, py + 22, 304, 2);
+          for (let px = x0 + ((py / 24) % 2) * 28; px < x0 + 304; px += 56) {
+            ctx.fillStyle = 'rgba(73,61,55,0.18)';
+            ctx.fillRect(px, py + 5, 18, 1);
+            ctx.fillRect(px + 8, py + 14, 24, 1);
+          }
+        }
+        ctx.fillStyle = '#b8b2a9';
+        ctx.fillRect(x0 + 302, y0 + 104, 4, 264);
+
+        // Piso emborrachado da academia/quarto
+        ctx.fillStyle = '#242126';
+        ctx.fillRect(x0 + 304, y0 + 104, 300, 264);
+        ctx.strokeStyle = '#343036';
+        ctx.lineWidth = 1;
+        for (let gy = y0 + 104; gy < y0 + h0; gy += 20) {
+          ctx.beginPath(); ctx.moveTo(x0 + 304, gy); ctx.lineTo(x0 + 604, gy); ctx.stroke();
+        }
+        for (let gx = x0 + 304; gx < x0 + 604; gx += 20) {
+          ctx.beginPath(); ctx.moveTo(gx, y0 + 104); ctx.lineTo(gx, y0 + 368); ctx.stroke();
+        }
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(x0 + 300, y0 + 104, 6, 264);
+
+        // Azulejos da cozinha
+        ctx.fillStyle = '#e9e7e2';
+        ctx.fillRect(x0 + 18, y0 + 104, 270, 66);
+        ctx.strokeStyle = '#c1c1bd';
+        ctx.lineWidth = 1;
+        for (let gx = x0 + 18; gx < x0 + 288; gx += 18) {
+          ctx.beginPath(); ctx.moveTo(gx, y0 + 104); ctx.lineTo(gx, y0 + 170); ctx.stroke();
+        }
+        for (let gy = y0 + 104; gy < y0 + 170; gy += 18) {
+          ctx.beginPath(); ctx.moveTo(x0 + 18, gy); ctx.lineTo(x0 + 288, gy); ctx.stroke();
+        }
+
+        // Cozinha: coifa
+        furnitureShadow(x0 + 44, y0 + 128, 64, 18);
+        pRect(x0 + 42, y0 + 108, 68, 14, '#d2d5d8', '#111111');
+        pRect(x0 + 50, y0 + 118, 52, 32, '#9ea7ae', '#111111');
+        ctx.fillStyle = '#dfe3e5';
+        ctx.fillRect(x0 + 54, y0 + 121, 44, 4);
+        ctx.fillStyle = '#626a70';
+        ctx.fillRect(x0 + 57, y0 + 128, 38, 3);
+        ctx.fillRect(x0 + 58, y0 + 134, 36, 2);
+
+        // Fogão com 4 bocas, grades e forno
+        furnitureShadow(x0 + 32, y0 + 146, 82, 20);
+        pRect(x0 + 32, y0 + 132, 82, 46, '#7c858b', '#111111');
+        pRect(x0 + 38, y0 + 138, 70, 20, '#202126', '#111111');
+        ctx.strokeStyle = '#9da5aa';
+        ctx.lineWidth = 2;
+        [[48,148],[62,148],[76,148],[90,148]].forEach(([bx, by]) => {
+          ctx.beginPath(); ctx.arc(bx + x0 - x0, by + y0 - y0, 7, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.strokeStyle = '#111111';
+        ctx.strokeRect(x0 + 42, y0 + 142, 62, 12);
+        ctx.strokeRect(x0 + 44, y0 + 144, 58, 8);
+        pRect(x0 + 42, y0 + 162, 62, 12, '#34383b', '#111111');
+        ctx.fillStyle = '#9fa7ab';
+        ctx.fillRect(x0 + 65, y0 + 165, 16, 3);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 98, y0 + 166, 3, 3);
+
+        // Pia com torneira
+        furnitureShadow(x0 + 118, y0 + 146, 72, 18);
+        pRect(x0 + 116, y0 + 132, 78, 44, '#bec7cc', '#111111');
+        pRect(x0 + 124, y0 + 139, 58, 20, '#69747a', '#111111');
+        ctx.fillStyle = '#dce5e8';
+        ctx.fillRect(x0 + 128, y0 + 141, 50, 4);
+        ctx.fillStyle = '#7b888f';
+        ctx.fillRect(x0 + 150, y0 + 126, 4, 14);
+        ctx.fillRect(x0 + 150, y0 + 126, 16, 4);
+        ctx.fillRect(x0 + 162, y0 + 126, 4, 7);
+
+        // Micro-ondas e batedeira
+        pRect(x0 + 148, y0 + 112, 38, 20, '#4a4b50', '#111111');
+        pRect(x0 + 152, y0 + 116, 22, 11, '#17181b', '#111111');
+        ctx.fillStyle = '#b4f0ff'; ctx.fillRect(x0 + 154, y0 + 118, 18, 7);
+        ctx.fillStyle = '#ff2e43'; ctx.fillRect(x0 + 178, y0 + 117, 3, 3);
+        pRect(x0 + 196, y0 + 119, 24, 22, '#d12a43', '#111111');
+        ctx.fillStyle = '#f7f7f5';
+        ctx.beginPath(); ctx.arc(x0 + 208, y0 + 130, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 205, y0 + 137, 7, 4);
+
+        // Geladeira duplex que abre
+        furnitureShadow(x0 + 222, y0 + 102, 66, 20);
+        pRect(x0 + 222, y0 + 104, 66, 68, '#bfcbd2', '#111111');
+        ctx.fillStyle = '#dce3e6'; ctx.fillRect(x0 + 226, y0 + 108, 27, 60);
+        ctx.fillStyle = '#a8b3ba'; ctx.fillRect(x0 + 257, y0 + 108, 27, 60);
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 253, y0 + 108, 3, 60);
+        ctx.fillStyle = '#6d797f'; ctx.fillRect(x0 + 249, y0 + 126, 3, 16);
+        ctx.fillRect(x0 + 257, y0 + 126, 3, 16);
+        if (ai.fridgeOpen) {
+          ctx.fillStyle = '#eef5f7'; ctx.fillRect(x0 + 224, y0 + 108, 54, 58);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(x0 + 230, y0 + 116, 12, 9);
+          ctx.fillStyle = '#22c55e'; ctx.fillRect(x0 + 248, y0 + 116, 11, 7);
+          ctx.fillStyle = '#3b82f6'; ctx.fillRect(x0 + 232, y0 + 132, 10, 13);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0 + 252, y0 + 134, 14, 8);
+          ctx.fillStyle = '#a855f7'; ctx.fillRect(x0 + 262, y0 + 116, 8, 10);
+        }
+
+        if (!ai.hidden && !ai.walking && ai.state === 'cooking' && ai.cookPhase === 'eating') {
+          drawCurrentActor();
+          actorDrawnBehindFurniture = true;
+        }
+
+        // Mesa de jantar com toalha, pratos e cadeiras acolchoadas
+        furnitureShadow(x0 + 166, y0 + 190, 98, 28);
+        pRect(x0 + 168, y0 + 158, 94, 48, '#5d3a2a', '#111111');
+        pRect(x0 + 176, y0 + 164, 78, 36, '#f1eee8', '#111111');
+        ctx.fillStyle = '#e11d48';
+        for (let tx = 0; tx < 7; tx++) for (let ty = 0; ty < 3; ty++) {
+          if ((tx + ty) % 2 === 0) ctx.fillRect(x0 + 180 + tx * 10, y0 + 168 + ty * 10, 8, 8);
+        }
+        ctx.fillStyle = '#f9fafb'; ctx.beginPath(); ctx.ellipse(x0 + 198, y0 + 184, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 194, y0 + 182, 8, 2);
+        ctx.fillStyle = '#f9fafb'; ctx.beginPath(); ctx.ellipse(x0 + 232, y0 + 184, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0 + 228, y0 + 181, 8, 5);
+        pRect(x0 + 154, y0 + 168, 16, 32, '#6f3f48', '#111111');
+        pRect(x0 + 258, y0 + 168, 16, 32, '#6f3f48', '#111111');
+        ctx.fillStyle = '#a66c78'; ctx.fillRect(x0 + 158, y0 + 172, 8, 16); ctx.fillRect(x0 + 262, y0 + 172, 8, 16);
+
+        // Sala: sofá de três lugares
+        furnitureShadow(x0 + 30, y0 + 290, 150, 24);
+        pRect(x0 + 24, y0 + 236, 156, 62, '#414249', '#111111');
+        pRect(x0 + 30, y0 + 224, 144, 34, '#62636a', '#111111');
+        ctx.fillStyle = '#7a7b82';
+        ctx.fillRect(x0 + 34, y0 + 228, 42, 26);
+        ctx.fillRect(x0 + 81, y0 + 228, 42, 26);
+        ctx.fillRect(x0 + 128, y0 + 228, 42, 26);
+        ctx.strokeStyle = '#34353a'; ctx.strokeRect(x0 + 34, y0 + 228, 42, 26); ctx.strokeRect(x0 + 81, y0 + 228, 42, 26); ctx.strokeRect(x0 + 128, y0 + 228, 42, 26);
+        pRect(x0 + 44, y0 + 214, 26, 18, '#9f3147', '#111111');
+        pRect(x0 + 126, y0 + 214, 26, 18, '#30343b', '#111111');
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 30, y0 + 292, 8, 12); ctx.fillRect(x0 + 166, y0 + 292, 8, 12);
+
+        // Estante
+        furnitureShadow(x0 + 212, y0 + 242, 58, 16);
+        pRect(x0 + 210, y0 + 198, 58, 64, '#4a3327', '#111111');
+        ctx.fillStyle = '#19191c'; ctx.fillRect(x0 + 216, y0 + 204, 46, 52);
+        ctx.fillStyle = '#c88e65';
+        for (let i = 0; i < 6; i++) ctx.fillRect(x0 + 220 + i * 7, y0 + 208 + (i % 2) * 3, 4, 18 - (i % 2) * 3);
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(x0 + 220, y0 + 232, 38, 4);
+        ctx.fillStyle = '#b5b5b5';
+        ctx.fillRect(x0 + 224, y0 + 244, 8, 8); ctx.fillRect(x0 + 238, y0 + 242, 7, 10); ctx.fillRect(x0 + 250, y0 + 245, 8, 7);
+
+        // Setup com mesa, dois monitores, teclado e PC
+        furnitureShadow(x0 + 72, y0 + 332, 174, 22);
+        pRect(x0 + 68, y0 + 302, 178, 18, '#303137', '#111111');
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 78, y0 + 318, 7, 28); ctx.fillRect(x0 + 228, y0 + 318, 7, 28);
+        pRect(x0 + 86, y0 + 270, 70, 36, '#111111', '#111111');
+        pRect(x0 + 158, y0 + 270, 70, 36, '#111111', '#111111');
+        ctx.fillStyle = '#202126'; ctx.fillRect(x0 + 90, y0 + 274, 62, 28); ctx.fillRect(x0 + 162, y0 + 274, 62, 28);
+        ctx.fillStyle = ai.state === 'coding' ? '#ff2e43' : '#6b7280';
+        for (let i = 0; i < 5; i++) ctx.fillRect(x0 + 94, y0 + 279 + i * 4, 24 + ((i * 7) % 32), 2);
+        ctx.fillStyle = '#38bdf8';
+        for (let i = 0; i < 4; i++) ctx.fillRect(x0 + 166, y0 + 280 + i * 5, 18 + ((i * 9) % 38), 2);
+        pRect(x0 + 124, y0 + 308, 88, 10, '#151519', '#111111');
+        ctx.fillStyle = '#a1a1aa';
+        for (let k = 0; k < 10; k++) ctx.fillRect(x0 + 130 + k * 8, y0 + 310, 5, 5);
+        pRect(x0 + 212, y0 + 306, 28, 42, '#1d1d22', '#111111');
+        ctx.fillStyle = '#ff2e43'; ctx.fillRect(x0 + 218, y0 + 312, 3, 3); ctx.fillStyle = '#22c55e'; ctx.fillRect(x0 + 224, y0 + 312, 3, 3);
+        pRect(x0 + 112, y0 + 306, 28, 42, '#25252a', '#111111');
+        ctx.fillStyle = '#a1a1aa'; ctx.fillRect(x0 + 119, y0 + 314, 14, 4);
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 121, y0 + 321, 10, 18);
+
+        // Quarto: cama com travesseiros e edredom
+        furnitureShadow(x0 + 344, y0 + 112, 126, 30);
+        pRect(x0 + 344, y0 + 48, 126, 88, '#3a3035', '#111111');
+        pRect(x0 + 352, y0 + 55, 110, 12, '#7a4a59', '#111111');
+        pRect(x0 + 354, y0 + 67, 106, 58, '#e3e1dc', '#111111');
+        pRect(x0 + 358, y0 + 72, 46, 16, '#f7f3ea', '#111111');
+        pRect(x0 + 408, y0 + 72, 46, 16, '#ede8dd', '#111111');
+        ctx.fillStyle = '#d0cbc1';
+        ctx.fillRect(x0 + 362, y0 + 76, 38, 3); ctx.fillRect(x0 + 412, y0 + 76, 38, 3);
+        pRect(x0 + 356, y0 + 92, 102, 28, '#a61d3a', '#111111');
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(x0 + 360, y0 + 96, 94, 3);
+        ctx.fillStyle = '#ff6b7e'; ctx.fillRect(x0 + 368, y0 + 104, 30, 2); ctx.fillRect(x0 + 406, y0 + 106, 38, 2);
+
+        // Abajur
+        pRect(x0 + 326, y0 + 72, 18, 34, '#644332', '#111111');
+        ctx.fillStyle = '#ffcf70'; ctx.fillRect(x0 + 329, y0 + 68, 12, 8);
+        ctx.fillStyle = 'rgba(251,191,36,0.18)';
+        ctx.beginPath(); ctx.moveTo(x0 + 329, y0 + 76); ctx.lineTo(x0 + 341, y0 + 76); ctx.lineTo(x0 + 354, y0 + 112); ctx.lineTo(x0 + 316, y0 + 112); ctx.closePath(); ctx.fill();
+
+        // Guarda-roupa
+        furnitureShadow(x0 + 486, y0 + 106, 92, 22);
+        pRect(x0 + 484, y0 + 34, 94, 84, '#49464d', '#111111');
+        pRect(x0 + 490, y0 + 40, 82, 72, '#25242a', '#111111');
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 530, y0 + 40, 3, 72);
+        ctx.fillStyle = '#aeb0b4'; ctx.fillRect(x0 + 523, y0 + 70, 4, 12); ctx.fillRect(x0 + 537, y0 + 70, 4, 12);
+        if (ai.wardrobeOpen) {
+          ctx.fillStyle = '#18181b'; ctx.fillRect(x0 + 494, y0 + 44, 74, 64);
+          ctx.fillStyle = '#aaaab0'; ctx.fillRect(x0 + 498, y0 + 52, 66, 3);
+          ['#f4f4f5','#e11d48','#27272a','#d4d4d8','#ff2e43'].forEach((c,i) => {
+            ctx.fillStyle = c; ctx.fillRect(x0 + 502 + i * 12, y0 + 56, 8, 30);
+            ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 506 + i * 12, y0 + 54, 2, 4);
+          });
+        }
+
+        // Academia: piso, esteira
+        pRect(x0 + 322, y0 + 214, 86, 52, '#34343a', '#111111');
+        pRect(x0 + 328, y0 + 220, 74, 38, '#17171a', '#111111');
+        ctx.fillStyle = '#27272d'; ctx.fillRect(x0 + 334, y0 + 226, 62, 24);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 340, y0 + 230, 38, 3);
+        ctx.fillRect(x0 + 382, y0 + 228, 10, 10);
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 324, y0 + 262, 82, 5);
+
+        // Banco, barra e anilhas
+        furnitureShadow(x0 + 428, y0 + 264, 76, 20);
+        pRect(x0 + 424, y0 + 252, 80, 18, '#303136', '#111111');
+        pRect(x0 + 432, y0 + 268, 64, 10, '#202126', '#111111');
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 440, y0 + 278, 6, 24); ctx.fillRect(x0 + 484, y0 + 278, 6, 24);
+        ctx.fillStyle = '#d7d7d9'; ctx.fillRect(x0 + 420, y0 + 238, 88, 4);
+        ctx.fillStyle = '#27272a';
+        [-6,-2,2,6].forEach((o) => { ctx.fillRect(x0 + 422 + (o + 6) * 12, y0 + 230, 8, 16); });
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(x0 + 432, y0 + 232, 64, 2);
+        ctx.fillStyle = '#ff2e43';
+        ctx.fillRect(x0 + 420, y0 + 234, 12, 8); ctx.fillRect(x0 + 496, y0 + 234, 12, 8);
+
+        // Rack de halteres
+        furnitureShadow(x0 + 332, y0 + 330, 70, 16);
+        pRect(x0 + 330, y0 + 298, 74, 40, '#25252a', '#111111');
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 336, y0 + 304, 62, 4); ctx.fillRect(x0 + 336, y0 + 320, 62, 4);
+        ctx.fillStyle = '#d1d5db';
+        for (let i = 0; i < 5; i++) { ctx.fillRect(x0 + 340 + i * 12, y0 + 310, 8, 6); ctx.fillRect(x0 + 340 + i * 12, y0 + 326, 8, 6); }
+
+        // Saco de pancadas
+        furnitureShadow(x0 + 522, y0 + 330, 38, 16);
+        ctx.fillStyle = '#111111'; ctx.fillRect(x0 + 540, y0 + 202, 3, 36);
+        ctx.fillRect(x0 + 522, y0 + 202, 40, 3);
+        ctx.fillStyle = '#7b7d82'; ctx.fillRect(x0 + 540, y0 + 205, 3, 20);
+        ctx.beginPath(); ctx.moveTo(x0 + 528, y0 + 226); ctx.lineTo(x0 + 552, y0 + 226); ctx.lineTo(x0 + 558, y0 + 298); ctx.lineTo(x0 + 522, y0 + 298); ctx.closePath();
+        ctx.fillStyle = '#111111'; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0 + 531, y0 + 228); ctx.lineTo(x0 + 549, y0 + 228); ctx.lineTo(x0 + 553, y0 + 294); ctx.lineTo(x0 + 527, y0 + 294); ctx.closePath();
+        ctx.fillStyle = '#8a2135'; ctx.fill();
+        ctx.fillStyle = '#d83b54'; ctx.fillRect(x0 + 530, y0 + 232, 7, 58);
+
+        // Espelho com reflexo diagonal
+        pRect(x0 + 476, y0 + 306, 38, 56, '#111111', '#111111');
+        ctx.fillStyle = '#6fa8bb'; ctx.fillRect(x0 + 480, y0 + 310, 30, 48);
+        ctx.strokeStyle = '#e6f7ff'; ctx.beginPath(); ctx.moveTo(x0 + 482, y0 + 352); ctx.lineTo(x0 + 508, y0 + 314); ctx.stroke();
+
+        // Relógio digital vermelho
+        pRect(x0 + 414, y0 + 198, 62, 22, '#111111', '#ff2e43');
+        ctx.fillStyle = '#ff2e43';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(new Date().toTimeString().slice(0, 5), x0 + 445, y0 + 209);
+
+        // Porta de entrada detalhada
+        furnitureShadow(x0 + 282, y0 + 360, 52, 14);
+        pRect(x0 + 278, y0 + 348, 56, 28, '#111111', '#111111');
+        pRect(x0 + 284, y0 + 352, 44, 24, ai.doorOpen > 0.2 ? '#090607' : '#7d1d33', '#111111');
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(x0 + 287, y0 + 356, 2, 16); ctx.fillRect(x0 + 323, y0 + 356, 2, 16);
+        ctx.fillStyle = '#f4b85f'; ctx.fillRect(x0 + 318, y0 + 364, 3, 3);
+
+        if (!actorDrawnBehindFurniture) drawCurrentActor();
+      }
+
+      drawHouse = drawDetailedHouse;
+
+      addLog('Casa da IA pronta (3 visuais carregados)');
+
+      // ---------- 7. MAIN LOOP ----------
+      let lastTs = 0;
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        try {
+          drawBg();
+          updateAi(dt);
+          drawHouse(ts / 1000);
+        } catch (err) {
+          console.error('Loop error:', err);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
